@@ -130,11 +130,47 @@ function build() {
 }
 
 // ---------------------------------------------------------------- subjects
+// 'ok': the subject got model responses (it may still have failed the task: that counts).
+// 'infra': it never reached the model (auth/API error, zero model usage): retried, never scored.
+function subjectStatus(id) {
+  const file = P('transcripts', `${id}.jsonl`);
+  if (!fs.existsSync(P('transcripts', `${id}.done`)) || !fs.existsSync(file)) return 'missing';
+  let result = null;
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    try { const ev = JSON.parse(line); if (ev.type === 'result') result = ev; } catch { /* partial line */ }
+  }
+  if (!result) return 'ok'; // killed by timeout after real work: counts as a failed run
+  const usedModel = Object.keys(result.modelUsage || {}).length > 0 || (result.usage?.output_tokens || 0) > 0;
+  if (result.api_error_status || (result.is_error && !usedModel)) return 'infra';
+  return 'ok';
+}
+
+async function preflight() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qs-preflight-'));
+  const r = await runClaude(['-p', 'Reply with OK.', '--model', SUBJECT_MODEL, '--output-format', 'json', '--max-turns', '1'],
+    { cwd: dir, timeoutMs: 180000 });
+  let parsed = null;
+  try { parsed = JSON.parse(r.stdout); } catch { /* not json */ }
+  if (!parsed || parsed.is_error) {
+    console.error(`preflight failed, nothing was run: ${parsed?.result || r.stderr || r.stdout}`);
+    console.error('Fix auth first (see `run.js check`, ABLATION_SETTINGS_ENV=0, ANTHROPIC_API_KEY).');
+    process.exit(1);
+  }
+}
+
 async function subjects() {
   const parallel = Number(arg('parallel', '3'));
   const runs = readJson(P('runs.json'));
   fs.mkdirSync(P('transcripts'), { recursive: true });
-  const pending = runs.filter(r => !fs.existsSync(P('transcripts', `${r.id}.done`)));
+  for (const r of runs) {
+    if (subjectStatus(r.id) === 'infra') {
+      fs.rmSync(P('transcripts', `${r.id}.done`), { force: true });
+      fs.rmSync(P('grades', `${r.id}.json`), { force: true });
+    }
+  }
+  const pending = runs.filter(r => subjectStatus(r.id) === 'missing');
+  if (!pending.length) { console.log('all subjects done'); return; }
+  await preflight();
   const one = async run => {
     const prompt = fs.readFileSync(path.join(HERE, 'tasks', `${run.task}.md`), 'utf8');
     const started = Date.now();
@@ -143,7 +179,9 @@ async function subjects() {
       '--disallowedTools', 'Agent', 'Task', 'WebFetch', 'WebSearch', 'Skill'],
     { cwd: P('ws', run.id), timeoutMs: SUBJECT_TIMEOUT_MS, stdoutFile: P('transcripts', `${run.id}.jsonl`) });
     writeJson(P('transcripts', `${run.id}.done`), { code: r.code, ms: Date.now() - started, stderr: r.stderr.slice(-2000) });
-    console.log(`subject ${run.id} exit=${r.code} ${Math.round((Date.now() - started) / 1000)}s`);
+    const status = subjectStatus(run.id);
+    if (status === 'infra') fs.rmSync(P('transcripts', `${run.id}.done`), { force: true });
+    console.log(`subject ${run.id} exit=${r.code} ${Math.round((Date.now() - started) / 1000)}s${status === 'infra' ? ' INFRA FAILURE (will retry)' : ''}`);
   };
   const queue = [...pending];
   await Promise.all(Array.from({ length: parallel }, async () => { while (queue.length) await one(queue.shift()); }));
@@ -231,6 +269,12 @@ async function judge(run, graded) {
 async function grade() {
   if (SUBJECT_MODEL === JUDGE_MODEL) throw new Error('JUDGE_MODEL must differ from SUBJECT_MODEL');
   const runs = readJson(P('runs.json'));
+  const notRun = runs.filter(r => subjectStatus(r.id) !== 'ok');
+  for (const r of notRun) fs.rmSync(P('grades', `${r.id}.json`), { force: true });
+  if (notRun.length) {
+    console.error(`${notRun.length} subject run(s) have not completed (${notRun.map(r => r.id).join(' ')}); run \`subjects\` first. Nothing graded.`);
+    process.exit(1);
+  }
   const order = [...runs].sort(() => crypto.randomInt(3) - 1);
   for (const run of order) {
     const out = P('grades', `${run.id}.json`);

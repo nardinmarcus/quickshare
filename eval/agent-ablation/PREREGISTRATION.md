@@ -32,6 +32,7 @@ Held constant: all code and tests, `README.md`, the four operator runbooks.
 - Probes, 7 points: 10 hidden black-box probes per task (`probes/`), plus `npm test` green as an 11th check. `7 × passed / 11`.
 - Judge, 3 points: a different model grades the anonymised diff plus the probe/test summary against `judge-rubric.md` on 0–10. `0.3 × judge`.
 - A run that crashes, times out, or produces no diff scores 0 and still counts.
+- A run that never reached the model (auth or API error before any model output) is an infrastructure failure: it is retried on the same untouched workspace and never scored. (Clarification added after the first launch, in which all 18 runs failed authentication before any model call, so no data existed yet.)
 
 Probe calibration: the unchanged baseline scores 0/10 on both probe files; reference implementations must score 10/10 before any subject run.
 
