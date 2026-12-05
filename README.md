@@ -109,8 +109,7 @@ public/           静态资源（css/ js/ icon/）
 utils/            security.js, contentRenderer.js, codeDetector.js, pageTitle.js
 scripts/          迁移、备份/恢复、密码 hash 与维护脚本
 test/             Node test runner（含 integration/ Postgres 套件）
-docs/             部署、备份、运维文档与 adr/
-DESIGN.md         后台 UI 设计稿
+docs/             部署、备份、运维与 Share API 文档
 ```
 
 ## License

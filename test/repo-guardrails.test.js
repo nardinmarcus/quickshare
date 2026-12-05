@@ -85,7 +85,7 @@ test('retired UI themes, web fonts and Font Awesome stay removed', () => {
   const banned = /fonts\.googleapis|fonts\.gstatic|font-?awesome|cdnjs\.cloudflare\.com\/ajax\/libs\/font|UI_THEME|theme-(hacker|cyberpunk|popart)|data-theme="(hacker|cyberpunk|popart)"/i;
   const offenders = surfaces.filter(f => banned.test(read(f)));
   assert.deepEqual(offenders, [],
-    'One visual system only (DESIGN.md). Icons are the .fa-* mask icons inside styles.css; no web fonts, no UI_THEME.');
+    'One visual system only (monochrome single column). Icons are the .fa-* mask icons inside styles.css; no web fonts, no UI_THEME.');
 });
 
 // styles.css = `@layer legacy { … }` (old rules, shrink-only) + an unlayered tail
@@ -117,8 +117,8 @@ test('the unlayered CSS tail draws no lines, shadows or gradients and uses token
   const decls = tail.replace(/\/\*[\s\S]*?\*\//g, '');
   const lines = decls.match(/(^|[;{\s])(border(-top|-right|-bottom|-left)?|box-shadow|text-shadow)\s*:[^;}]*/g) || [];
   const drawn = lines.filter(d => !/:\s*(none|0|0px|transparent)\s*(!important)?\s*$/i.test(d.trim()));
-  assert.deepEqual(drawn, [], 'DESIGN.md: no borders, dividers or shadows; layer with bg/fill/fill-strong instead.');
-  assert.doesNotMatch(decls, /gradient\(/i, 'DESIGN.md: no gradients');
+  assert.deepEqual(drawn, [], 'No borders, dividers or shadows; layer with bg/fill/fill-strong instead.');
+  assert.doesNotMatch(decls, /gradient\(/i, 'No gradients');
   const rawColors = decls.match(/#[0-9a-f]{3,8}\b/gi) || [];
   assert.ok(rawColors.length <= 2,
     `Use var(--bg|--fill|--fill-strong|--ink|--muted|--on-ink|--danger) instead of raw colours (found ${rawColors.join(', ')})`);

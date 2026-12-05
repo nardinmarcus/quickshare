@@ -129,7 +129,7 @@ test('homepage folds publish settings into a summary and keeps one result copy a
 test('homepage layout keeps the publishing flow in one centered column', () => {
   const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
 
-  // 单栏：首页内容栏固定 700px，视口再宽也不变宽（DESIGN.md）
+  // 单栏：首页内容栏固定 700px，视口再宽也不变宽
   assert.match(css, /--col-home:\s*700px/);
   assert.match(css, /\.main-container\s*\{[^}]*max-width:\s*calc\(var\(--col-home\) \+ 40px\)[^}]*min-height:\s*100dvh/s);
   // 内容从顶部按视口比例下移，不做垂直居中：展开发布设置时只向下生长，不把页面往上推

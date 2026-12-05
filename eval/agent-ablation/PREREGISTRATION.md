@@ -52,3 +52,15 @@ Per condition, take the median score over 3 replicates for each task, then avera
 ## Leak audit
 
 From each transcript: every file path read, searched or cat'ed; any access outside the workspace is a leak and voids that run (scored 0, flagged). The judge sees only the diff with workspace paths replaced and file headers kept.
+
+## Outcome (2026-12-05)
+
+Valid grading pass: 18/18 runs with `npm test` green, judge `claude-opus-5-5` vs subject `claude-sonnet-5-5`, no leaks. Medians per task (T1, T2): A 9.4, 9.7; B 9.4, 9.7; C 9.7, 9.7. `S_A = 9.55`, `S_B = 9.55`, `S_C = 9.70`. Rule 1 and rule 2 both prune.
+
+Applied: history docs deleted; `CLAUDE.md` reduced to the minimal root; `DESIGN.md`, `PRODUCT.md`, `CONTEXT.md`, `docs/adr/`, `docs/agents/` deleted.
+
+Reclassified rather than deleted (owner decision): `docs/api-capabilities.md`, `docs/spec-24-excerpts.md`, `docs/content-revision-rollout.md` and `docs/access-revision-rollout.md` are linked from the README, the operator runbooks held constant in this experiment, and `scripts/backfill-revision-baseline.js`. They are human documentation, which this experiment does not measure, and should have been in the constant set.
+
+Recurring failure: 2/18 runs (one B, one C) skipped the audit log on the new dashboard write (probe T1/P09). It is now a rule in `test/route-policy.test.js`, which agrees with the probe on all 9 T1 outputs.
+
+Not measured: UI/design tasks and skill-driven workflows (design, domain modelling, issue triage), whose input files were deleted on the strength of two backend tasks.
