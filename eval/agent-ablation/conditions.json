@@ -1,5 +1,5 @@
 {
-  "comment": "Text sets under test. Code, tests, README.md and human runbooks are identical across conditions.",
+  "comment": "Text sets under test. Code, tests, README.md and human runbooks are identical across conditions. `add` copies files from git history into a condition's snapshot (path -> <commit>:<path>).",
   "constant": ["README.md", "docs/deployment.md", "docs/backup-restore.md", "docs/maintenance.md", "docs/publishing-operations.md"],
   "history": ["tasks", "design-packs", "docs/superpowers", ".impeccable", "docs/access-revision-rollout.md", "docs/content-revision-rollout.md", "docs/t19-handover.md"],
   "domain": ["CONTEXT.md", "DESIGN.md", "PRODUCT.md", "docs/adr", "docs/agents", "docs/api-capabilities.md", "docs/spec-24-excerpts.md"],
@@ -8,8 +8,16 @@
   "conditions": {
     "A": { "label": "full: pruned CLAUDE.md + domain docs + history docs", "remove": [], "claudeMd": "committed" },
     "B": { "label": "domain-only: pruned CLAUDE.md + domain docs", "remove": ["history"], "claudeMd": "committed" },
-    "C": { "label": "minimal root only", "remove": ["history", "domain"], "claudeMd": "minimal" }
+    "C": { "label": "minimal root only", "remove": ["history", "domain"], "claudeMd": "minimal" },
+    "D": { "label": "minimal root + DESIGN.md", "remove": ["history", "domain"], "claudeMd": "minimal",
+           "add": { "DESIGN.md": "855024c879979ea56d761e425920ae0e2dcf84cd:DESIGN.md" } }
   },
-  "tasks": ["t1-admin-note", "t2-share-stats"],
-  "replicates": 3
+  "studies": {
+    "prune": { "comment": "Completed 2026-12-05 (see PREREGISTRATION.md, Outcome). Its snapshot was the tree at 855024c.",
+               "snapshotRef": "855024c879979ea56d761e425920ae0e2dcf84cd",
+               "conditions": ["A", "B", "C"], "tasks": ["t1-admin-note", "t2-share-stats"], "replicates": 3, "rule": "prune" },
+    "design": { "comment": "Does DESIGN.md help on UI work? See PREREGISTRATION.md, Design study.",
+                "conditions": ["C", "D"], "tasks": ["t3-filter-summary"], "replicates": 3, "rule": "design" }
+  },
+  "activeStudy": "design"
 }
