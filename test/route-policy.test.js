@@ -105,6 +105,39 @@ test('new dashboard writes answer 401 JSON (requireDashboardApiAdmin), not a log
   assert.deepEqual(offenders, [], 'Use requireDashboardApiAdmin for new /admin JSON write endpoints.');
 });
 
+// Existing dashboard writes whose handler delegates auditing (or predates it).
+// Every other dashboard write must call pageRepository.createAuditLog itself.
+const AUDIT_DELEGATED_ADMIN_WRITES = new Set([
+  'PUT /admin/settings/homepage-access',
+  'POST /admin/pages/:id/revisions/:revision/restore',
+  'POST /admin/pages/:id/publish-state',
+  'POST /admin/pages/:id/revisions/:revision/purge',
+  'POST /admin/pages/:id/clone' // passes its audit record to the shared create pipeline
+]);
+
+test('new dashboard writes record an audit log entry', () => {
+  const handlerSource = new Map();
+  const visit = (stack) => {
+    for (const layer of stack) {
+      if (layer.route) {
+        for (const method of Object.keys(layer.route.methods)) {
+          handlerSource.set(`${method.toUpperCase()} ${layer.route.path}`, layer.route.stack.at(-1).handle.toString());
+        }
+      } else if (layer.name === 'router' && layer.handle?.stack) {
+        visit(layer.handle.stack);
+      }
+    }
+  };
+  visit(app._router.stack);
+  const offenders = ROUTES
+    .filter(r => r.path.startsWith('/admin/') && isWrite(r) && !PUBLIC_ROUTES.has(key(r)))
+    .map(key)
+    .filter(k => !AUDIT_DELEGATED_ADMIN_WRITES.has(k))
+    .filter(k => !/createAuditLog\(/.test(handlerSource.get(k)));
+  assert.deepEqual(offenders, [],
+    'Dashboard writes must call pageRepository.createAuditLog({ action, pageId, details, ip }) (keep user content out of details).');
+});
+
 test('/api/v1/* requires X-API-Key; share management also requires a scope guard', () => {
   for (const r of ROUTES.filter(x => x.path.startsWith('/api/v1/'))) {
     assert.ok(has(r, 'requireApiKey'), `${key(r)} must use requireApiKey`);
