@@ -1,0 +1,15 @@
+{
+  "comment": "Text sets under test. Code, tests, README.md and human runbooks are identical across conditions.",
+  "constant": ["README.md", "docs/deployment.md", "docs/backup-restore.md", "docs/maintenance.md", "docs/publishing-operations.md"],
+  "history": ["tasks", "design-packs", "docs/superpowers", ".impeccable", "docs/access-revision-rollout.md", "docs/content-revision-rollout.md", "docs/t19-handover.md"],
+  "domain": ["CONTEXT.md", "DESIGN.md", "PRODUCT.md", "docs/adr", "docs/agents", "docs/api-capabilities.md", "docs/spec-24-excerpts.md"],
+  "skillConfig": ["docs/agents"],
+  "minimalClaudeMd": "# QuickShare\n\nExpress 4 + EJS 应用。`npm test` 运行测试。\n",
+  "conditions": {
+    "A": { "label": "full: pruned CLAUDE.md + domain docs + history docs", "remove": [], "claudeMd": "committed" },
+    "B": { "label": "domain-only: pruned CLAUDE.md + domain docs", "remove": ["history"], "claudeMd": "committed" },
+    "C": { "label": "minimal root only", "remove": ["history", "domain"], "claudeMd": "minimal" }
+  },
+  "tasks": ["t1-admin-note", "t2-share-stats"],
+  "replicates": 3
+}
