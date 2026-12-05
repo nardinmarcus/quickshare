@@ -163,10 +163,9 @@ async function subjects() {
   const runs = readJson(P('runs.json'));
   fs.mkdirSync(P('transcripts'), { recursive: true });
   for (const r of runs) {
-    if (subjectStatus(r.id) === 'infra') {
-      fs.rmSync(P('transcripts', `${r.id}.done`), { force: true });
-      fs.rmSync(P('grades', `${r.id}.json`), { force: true });
-    }
+    const status = subjectStatus(r.id);
+    if (status === 'infra') fs.rmSync(P('transcripts', `${r.id}.done`), { force: true });
+    if (status !== 'ok') fs.rmSync(P('grades', `${r.id}.json`), { force: true });
   }
   const pending = runs.filter(r => subjectStatus(r.id) === 'missing');
   if (!pending.length) { console.log('all subjects done'); return; }
@@ -298,6 +297,11 @@ const median = xs => { const s = [...xs].sort((a, b) => a - b); return s.length 
 
 function report() {
   const mapping = readJson(P('sealed', 'mapping.json'));
+  const ungraded = mapping.filter(m => subjectStatus(m.id) !== 'ok' || !fs.existsSync(P('grades', `${m.id}.json`)));
+  if (ungraded.length) {
+    console.error(`${ungraded.length}/${mapping.length} runs are not graded yet; run \`subjects\` then \`grade\` first. No scorecard written.`);
+    process.exit(1);
+  }
   const rows = mapping.map(m => ({ ...m, ...readJson(P('grades', `${m.id}.json`)) }));
   const conds = Object.keys(CONFIG.conditions);
   const S = {};
