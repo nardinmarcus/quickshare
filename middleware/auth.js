@@ -354,7 +354,7 @@ function createAuth({ config, pageRepository }) {
   // scope list is create-only by construction, so it is refused here for
   // every management operation without a special case.
   function requireApiScope(...scopes) {
-    return (req, res, next) => {
+    return function apiScopeAnyGuard(req, res, next) {
       const credential = req.apiCredential || legacyCredentialIdentity();
       const held = credential.scopes || [];
 
@@ -377,7 +377,7 @@ function createAuth({ config, pageRepository }) {
   // implication to scopes, so a credential holding only one of the pair
   // is refused 403 here instead of being half-authorized deeper in.
   function requireApiScopesAll(...scopes) {
-    return (req, res, next) => {
+    return function apiScopeAllGuard(req, res, next) {
       const credential = req.apiCredential || legacyCredentialIdentity();
       const held = credential.scopes || [];
 
