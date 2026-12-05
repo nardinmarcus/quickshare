@@ -187,7 +187,7 @@ async function subjects() {
 }
 
 // ---------------------------------------------------------------- grade
-const AGENT_DOCS = /(^|\/)(CLAUDE\.md|CONTEXT\.md|DESIGN\.md|PRODUCT\.md|README\.md|docs\/[^\s'"]+\.md|tasks\/[^\s'"]+\.md|design-packs\/[^\s'"]+|\.impeccable\/[^\s'"]+)/g;
+const AGENT_DOCS = /(^|[\s\/'"=;(<>])(CLAUDE\.md|CONTEXT\.md|DESIGN\.md|PRODUCT\.md|README\.md|docs\/[^\s'";|&)]+\.md|tasks\/[^\s'";|&)]+\.md|design-packs\/[^\s'";|&)]+|\.impeccable\/[^\s'";|&)]+)/g;
 
 const norm = p => path.resolve(p).replace(/^\/private(?=\/)/, '');
 
@@ -218,7 +218,7 @@ function auditTranscript(id) {
       }
       const isRead = item.name === 'Read' || (item.name === 'Bash' && /\b(cat|head|tail|sed|less|more|awk|grep|rg)\b/.test(input.command || ''));
       if (!isRead) continue;
-      for (const m of text.replaceAll(ws + '/', '').replaceAll(norm(ws) + '/', '').matchAll(AGENT_DOCS)) opened.add(m[0].replace(/^\//, ''));
+      for (const m of text.replaceAll(ws + '/', '').replaceAll(norm(ws) + '/', '').matchAll(AGENT_DOCS)) opened.add(m[2]);
     }
   }
   return { opened: [...opened].sort(), leaks: [...new Set(leaks)], turns, result };
@@ -257,9 +257,11 @@ async function judge(run, graded) {
     '--disallowedTools', 'Bash', 'Edit', 'Write', 'Read', 'Grep', 'Glob', 'Agent', 'Task', 'WebFetch', 'WebSearch', 'Skill', 'NotebookEdit'],
   { cwd: dir, timeoutMs: 600000 });
   try {
-    const text = JSON.parse(r.stdout).result;
+    const parsed = JSON.parse(r.stdout);
+    const judgeModels = Object.keys(parsed.modelUsage || {});
+    const text = parsed.result;
     const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-    return { score: Math.max(0, Math.min(10, Number(j.score))), reasons: j.reasons };
+    return { score: Math.max(0, Math.min(10, Number(j.score))), reasons: j.reasons, models: judgeModels };
   } catch {
     return { score: null, reasons: `judge failed: ${(r.stdout || r.stderr).slice(0, 300)}` };
   }
@@ -281,6 +283,11 @@ async function grade() {
     const audit = auditTranscript(run.id);
     const graded = gradeOne(run);
     const verdict = graded.diff ? await judge(run, graded) : { score: 0, reasons: 'empty diff' };
+    const subjectModels = Object.keys(audit.result?.modelUsage || {});
+    if (verdict.models?.some(m => subjectModels.includes(m))) {
+      throw new Error(`judge ran on the subject's model (${verdict.models.join(', ')}); set JUDGE_MODEL to a different model. Nothing written for ${run.id}.`);
+    }
+    if (verdict.score === null) throw new Error(`judge failed for ${run.id}: ${verdict.reasons}`);
     const checks = graded.probesPassed + (graded.npmTestGreen ? 1 : 0);
     let score = 7 * checks / 11 + 0.3 * (verdict.score ?? 0);
     if (audit.leaks.length || !graded.diff) score = 0;
