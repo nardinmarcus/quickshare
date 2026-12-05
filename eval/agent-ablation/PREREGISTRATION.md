@@ -36,6 +36,10 @@ Held constant: all code and tests, `README.md`, the four operator runbooks.
 
 Probe calibration: the unchanged baseline scores 0/10 on both probe files; reference implementations must score 10/10 before any subject run.
 
+## Grading incident (2026-12-05)
+
+The first full `grade` pass is void. Workspaces lived under the macOS temp directory and their `node_modules` were APFS clones that kept the source's months-old timestamps, so the OS temp cleaner deleted every dependency file at 03:53, part-way through grading. The first 5 runs were graded intact; the other 13 were graded with no loadable dependencies (probes could not start, about 150 of 470 tests ran). Subject outputs were untouched: no tracked file missing, no `package.json` change. Recovery: archive those grades as `grades.invalid-node_modules-wiped-0353/`, restore each workspace's `node_modules` by plain copy from the repository, re-grade all 18 runs. Nothing about tasks, conditions, probes, scoring or the prune rule changed. `grade` now refuses to score a workspace whose dependencies do not load, and the default work directory is outside the temp directory.
+
 ## Prune rule
 
 Per condition, take the median score over 3 replicates for each task, then average the two task medians (`S_A`, `S_B`, `S_C`).

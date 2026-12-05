@@ -7,7 +7,7 @@
 //   node eval/agent-ablation/run.js grade                 # probes, npm test, leak audit, blinded judge
 //   node eval/agent-ablation/run.js report                # unseal, scorecard, prune decision
 //
-// Env: SNAPSHOT_REF (tree-ish to snapshot, default HEAD), ABLATION_WORKDIR (default $TMPDIR/qs-ablation), CLAUDE_BIN (default `claude` on PATH),
+// Env: SNAPSHOT_REF (tree-ish to snapshot, default HEAD), ABLATION_WORKDIR (default ~/.cache/qs-ablation), CLAUDE_BIN (default `claude` on PATH),
 //      SUBJECT_MODEL (default sonnet), JUDGE_MODEL (default opus), ABLATION_SETTINGS_ENV=0 to skip
 //      merging ~/.claude/settings.json env (auth then comes from the shell or `claude` login).
 'use strict';
@@ -19,7 +19,9 @@ const { spawn, spawnSync, execFileSync } = require('node:child_process');
 
 const HERE = __dirname;
 const ROOT = path.resolve(HERE, '..', '..');
-const WORK = process.env.ABLATION_WORKDIR || path.join(os.tmpdir(), 'qs-ablation');
+// Not under os.tmpdir(): macOS periodically deletes old-looking files there, and APFS clones
+// (cp -c) keep the source's old timestamps, which once wiped every workspace's node_modules mid-grade.
+const WORK = process.env.ABLATION_WORKDIR || path.join(os.homedir(), '.cache', 'qs-ablation');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(HERE, 'conditions.json'), 'utf8'));
 const SUBJECT_MODEL = process.env.SUBJECT_MODEL || 'sonnet';
 const JUDGE_MODEL = process.env.JUDGE_MODEL || 'opus';
@@ -119,6 +121,7 @@ function build() {
     sh('cp', ['-R', P('base', run.cond), ws]);
     const cloned = spawnSync('cp', ['-cR', path.join(ROOT, 'node_modules'), path.join(ws, 'node_modules')]);
     if (cloned.status !== 0) sh('npm', ['ci', '--silent'], { cwd: ws });
+    sh('find', [path.join(ws, 'node_modules'), '-exec', 'touch', '-h', '{}', '+']); // fresh timestamps
     sh('git', ['init', '-q', '-b', 'main'], { cwd: ws, env: gitEnv });
     sh('git', ['add', '-A'], { cwd: ws, env: gitEnv });
     sh('git', ['commit', '-q', '-m', 'baseline'], { cwd: ws, env: gitEnv });
@@ -234,6 +237,12 @@ function gradeOne(run) {
   const g = fs.mkdtempSync(path.join(os.tmpdir(), 'qs-probe-'));
   sh('rsync', ['-a', '--exclude', 'node_modules', '--exclude', '.git', `${ws}/`, `${g}/`]);
   fs.symlinkSync(path.join(ws, 'node_modules'), path.join(g, 'node_modules'));
+  const deps = Object.keys(readJson(path.join(g, 'package.json')).dependencies || {});
+  const resolvable = spawnSync(process.execPath, ['-e', `for (const m of ${JSON.stringify(deps)}) require.resolve(m)`], { cwd: g, encoding: 'utf8' });
+  if (resolvable.status !== 0) {
+    fs.rmSync(g, { recursive: true, force: true });
+    throw new Error(`${run.id}: dependencies not loadable, refusing to grade (${resolvable.stderr.split('\n').find(l => l.includes('Error')) || 'unknown'})`);
+  }
   fs.copyFileSync(path.join(HERE, 'probes', '_harness.js'), path.join(g, 'test', '_probe_harness.js'));
   fs.copyFileSync(path.join(HERE, 'probes', `${run.task}.probe.js`), path.join(g, 'test', `${run.task}.probe.js`));
   const env = { ...process.env, NODE_ENV: 'test', VERCEL_ENV: '', DATABASE_URL: '', POSTGRES_URL: '' };
