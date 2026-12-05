@@ -8,7 +8,8 @@
 //   node eval/agent-ablation/run.js report                # unseal, scorecard, prune decision
 //
 // Env: SNAPSHOT_REF (tree-ish to snapshot, default HEAD), ABLATION_WORKDIR (default $TMPDIR/qs-ablation), CLAUDE_BIN (default `claude` on PATH),
-//      SUBJECT_MODEL (default sonnet), JUDGE_MODEL (default opus).
+//      SUBJECT_MODEL (default sonnet), JUDGE_MODEL (default opus), ABLATION_SETTINGS_ENV=0 to skip
+//      merging ~/.claude/settings.json env (auth then comes from the shell or `claude` login).
 'use strict';
 const fs = require('node:fs');
 const os = require('node:os');
@@ -38,10 +39,13 @@ function claudeEnv() {
     if (/^(CLAUDECODE|CLAUDE_CODE_|CLAUDE_AGENT_SDK_|CLAUDE_PID|CLAUDE_EFFORT|CLAUDE_PREVIEW)/.test(k)) continue;
     env[k] = v;
   }
-  try {
-    const user = readJson(path.join(os.homedir(), '.claude', 'settings.json'));
-    Object.assign(env, user.env || {});
-  } catch { /* no user settings */ }
+  // ABLATION_SETTINGS_ENV=0: use only the shell's own auth (ANTHROPIC_API_KEY, or `claude` login).
+  if (process.env.ABLATION_SETTINGS_ENV !== '0') {
+    try {
+      const user = readJson(path.join(os.homedir(), '.claude', 'settings.json'));
+      Object.assign(env, user.env || {});
+    } catch { /* no user settings */ }
+  }
   for (const k of ['CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS', 'CLAUDE_CODE_FORK_SUBAGENT']) delete env[k];
   return env;
 }
