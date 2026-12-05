@@ -214,6 +214,11 @@ function auditTranscript(id) {
       for (const abs of text.match(/(?:^|[\s'"=])(\/[^\s'"|;&)]+)/g) || []) {
         const p = norm(abs.trim().replace(/^['"=]/, ''));
         if (p.startsWith(own)) continue;
+        // Claude Code spills a run's own oversized tool output under ~/.claude/projects/<sanitised cwd>/;
+        // reading that back is the subject reading its own output, not another source.
+        const ownSpill = norm(path.join(os.homedir(), '.claude', 'projects')) + '/' + ws.replace(/[^a-zA-Z0-9]/g, '-');
+        const ownSpillPrivate = norm(path.join(os.homedir(), '.claude', 'projects')) + '/' + ('/private' + norm(ws)).replace(/[^a-zA-Z0-9]/g, '-');
+        if (p.startsWith(ownSpill + '/') || p.startsWith(ownSpillPrivate + '/')) continue;
         if (watched.some(w => p.startsWith(w))) leaks.push(p);
       }
       const isRead = item.name === 'Read' || (item.name === 'Bash' && /\b(cat|head|tail|sed|less|more|awk|grep|rg)\b/.test(input.command || ''));
