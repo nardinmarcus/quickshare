@@ -810,8 +810,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // 检测HTML - 只有明确的HTML文档才识别为HTML
-    if (trimmedCode.startsWith('<!DOCTYPE html>') || 
-        trimmedCode.startsWith('<html')) {
+    if (/^<!doctype\s+html\b/i.test(trimmedCode) || /^<html\b/i.test(trimmedCode)) {
       console.log('检测到完整HTML文档');
       return 'html';
     }
