@@ -104,3 +104,16 @@ Calibration (done before registration): the unchanged snapshot scores 0/10 with 
 2. Reported whatever the result: how many D runs opened `DESIGN.md` (transcript audit). Descriptive only, not part of the rule.
 
 Not measured: whether a `CLAUDE.md` pointer changes the effect; any UI task other than T3; effects smaller than the 2-point threshold at n = 3.
+
+### Outcome (2026-12-05)
+
+Snapshot `8e002f2` (this registration). 6/6 runs completed with `npm test` green and all 10 probes passing; judge `claude-opus-5-5` vs subject `claude-sonnet-5-5`; no leaks.
+
+| | Scores | Median | Judge |
+|---|---|---|---|
+| C | 9.4, 9.7, 9.7 | 9.70 | 8, 9, 9 |
+| D | 9.7, 9.4, 9.4 | 9.40 | 9, 8, 8 |
+
+`S_D − S_C = −0.30`, so `DESIGN.md` stays deleted. Descriptive: 3/3 D runs opened `DESIGN.md`. The judge flagged new CSS with hard-coded pixel sizes in all 6 runs, D as well as C.
+
+Limit: probes hit the ceiling in both conditions, so only the judge separated runs. The result rules out a ≥ 2-point benefit on this task, not a smaller one, nor a benefit on UI work that the probes cannot see.
