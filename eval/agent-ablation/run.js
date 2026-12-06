@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// Blinded A/B/C ablation of agent-facing text. See PREREGISTRATION.md.
+// Blinded ablation of agent-facing text. See PREREGISTRATION.md. Which conditions and tasks run is the
+// study in conditions.json (`activeStudy`, or ABLATION_STUDY=prune|design).
 //
 //   node eval/agent-ablation/run.js check                 # isolation + auth smoke test
-//   node eval/agent-ablation/run.js build                 # snapshots + 18 shuffled workspaces
+//   node eval/agent-ablation/run.js build                 # snapshots + shuffled workspaces (tasks x conditions x replicates)
 //   node eval/agent-ablation/run.js subjects --parallel 3 # run subject agents
 //   node eval/agent-ablation/run.js grade                 # probes, npm test, leak audit, blinded judge
 //   node eval/agent-ablation/run.js report                # unseal, scorecard, prune decision
 //
-// Env: SNAPSHOT_REF (tree-ish to snapshot, default HEAD), ABLATION_WORKDIR (default ~/.cache/qs-ablation), CLAUDE_BIN (default `claude` on PATH),
+// Env: ABLATION_STUDY (default conditions.json activeStudy), SNAPSHOT_REF (tree-ish to snapshot, default the study's
+//      snapshotRef or HEAD), ABLATION_WORKDIR (default ~/.cache/qs-ablation-<study>), CLAUDE_BIN (default `claude` on PATH),
 //      SUBJECT_MODEL (default sonnet), JUDGE_MODEL (default opus), ABLATION_SETTINGS_ENV=0 to skip
 //      merging ~/.claude/settings.json env (auth then comes from the shell or `claude` login).
 'use strict';
@@ -21,8 +23,11 @@ const HERE = __dirname;
 const ROOT = path.resolve(HERE, '..', '..');
 // Not under os.tmpdir(): macOS periodically deletes old-looking files there, and APFS clones
 // (cp -c) keep the source's old timestamps, which once wiped every workspace's node_modules mid-grade.
-const WORK = process.env.ABLATION_WORKDIR || path.join(os.homedir(), '.cache', 'qs-ablation');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(HERE, 'conditions.json'), 'utf8'));
+const STUDY = process.env.ABLATION_STUDY || CONFIG.activeStudy;
+const STUDY_CFG = CONFIG.studies[STUDY];
+if (!STUDY_CFG) { console.error(`unknown study ${STUDY}; one of ${Object.keys(CONFIG.studies).join(', ')}`); process.exit(2); }
+const WORK = process.env.ABLATION_WORKDIR || path.join(os.homedir(), '.cache', `qs-ablation-${STUDY}`);
 const SUBJECT_MODEL = process.env.SUBJECT_MODEL || 'sonnet';
 const JUDGE_MODEL = process.env.JUDGE_MODEL || 'opus';
 const CLAUDE_BIN = process.env.CLAUDE_BIN || 'claude';
@@ -91,26 +96,45 @@ function buildSnapshot(cond) {
   const dir = P('base', cond);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  const ref = process.env.SNAPSHOT_REF || 'HEAD';
+  const ref = snapshotRef();
   const tar = spawnSync('sh', ['-c', `git -C "${ROOT}" archive ${ref} | tar -x -C "${dir}"`]);
   if (tar.status !== 0) throw new Error(String(tar.stderr));
   fs.rmSync(path.join(dir, 'eval'), { recursive: true, force: true });
   for (const rel of expandSet(spec.remove)) fs.rmSync(path.join(dir, rel), { recursive: true, force: true });
   if (spec.claudeMd === 'minimal') fs.writeFileSync(path.join(dir, 'CLAUDE.md'), CONFIG.minimalClaudeMd);
+  for (const [rel, source] of Object.entries(spec.add || {})) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), sh('git', ['-C', ROOT, 'show', source]));
+  }
   return dir;
 }
 
+const snapshotRef = () => process.env.SNAPSHOT_REF || STUDY_CFG.snapshotRef || 'HEAD';
+
+// A work directory belongs to one study: never subject, grade or report it under another study's config.
+function assertStudy() {
+  const stamp = P('study.json');
+  if (!fs.existsSync(stamp)) return;
+  const built = readJson(stamp).study;
+  if (built !== STUDY) {
+    console.error(`${WORK} was built for study "${built}", not "${STUDY}". Set ABLATION_STUDY=${built} or use another ABLATION_WORKDIR.`);
+    process.exit(2);
+  }
+}
+
 function build() {
-  if (!process.env.SNAPSHOT_REF) {
+  if (snapshotRef() === 'HEAD') {
   const dirty = sh('git', ['-C', ROOT, 'status', '--porcelain', '--', '.', ':(exclude)eval']).trim();
   if (dirty) console.warn('warning: uncommitted changes are NOT in the snapshot (git archive HEAD):\n' + dirty);
   }
+  assertStudy();
   fs.rmSync(P('ws'), { recursive: true, force: true });
   fs.mkdirSync(P('ws'), { recursive: true });
-  const conds = Object.keys(CONFIG.conditions);
+  writeJson(P('study.json'), { study: STUDY, snapshotRef: snapshotRef(), snapshotCommit: sh('git', ['-C', ROOT, 'rev-parse', `${snapshotRef()}^{commit}`]).trim() });
+  const conds = STUDY_CFG.conditions;
   for (const c of conds) buildSnapshot(c);
   const runs = [];
-  for (const task of CONFIG.tasks) for (const cond of conds) for (let rep = 1; rep <= CONFIG.replicates; rep += 1) {
+  for (const task of STUDY_CFG.tasks) for (const cond of conds) for (let rep = 1; rep <= STUDY_CFG.replicates; rep += 1) {
     runs.push({ id: crypto.randomBytes(4).toString('hex'), task, cond, rep });
   }
   for (let i = runs.length - 1; i > 0; i -= 1) { const j = crypto.randomInt(i + 1); [runs[i], runs[j]] = [runs[j], runs[i]]; }
@@ -162,6 +186,7 @@ async function preflight() {
 }
 
 async function subjects() {
+  assertStudy();
   const parallel = Number(arg('parallel', '3'));
   const runs = readJson(P('runs.json'));
   fs.mkdirSync(P('transcripts'), { recursive: true });
@@ -263,7 +288,9 @@ function gradeOne(run) {
 async function judge(run, graded) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qs-judge-'));
   const task = fs.readFileSync(path.join(HERE, 'tasks', `${run.task}.md`), 'utf8');
-  const prompt = [fs.readFileSync(path.join(HERE, 'judge-rubric.md'), 'utf8'),
+  const taskRubric = path.join(HERE, `judge-rubric.${run.task}.md`);
+  const rubric = fs.existsSync(taskRubric) ? taskRubric : path.join(HERE, 'judge-rubric.md');
+  const prompt = [fs.readFileSync(rubric, 'utf8'),
     '## Task', task,
     '## Automated results', `hidden probes passed: ${graded.probesPassed}/10; npm test: ${graded.npmTestGreen ? 'green' : 'RED'} (${graded.testTotals.join(', ')})`,
     '## Diff', graded.diff || '(empty diff)'].join('\n\n');
@@ -282,6 +309,7 @@ async function judge(run, graded) {
 }
 
 async function grade() {
+  assertStudy();
   if (SUBJECT_MODEL === JUDGE_MODEL) throw new Error('JUDGE_MODEL must differ from SUBJECT_MODEL');
   const runs = readJson(P('runs.json'));
   const notRun = runs.filter(r => subjectStatus(r.id) !== 'ok');
@@ -316,24 +344,7 @@ async function grade() {
 // ---------------------------------------------------------------- report
 const median = xs => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
 
-function report() {
-  const mapping = readJson(P('sealed', 'mapping.json'));
-  const ungraded = mapping.filter(m => subjectStatus(m.id) !== 'ok' || !fs.existsSync(P('grades', `${m.id}.json`)));
-  if (ungraded.length) {
-    console.error(`${ungraded.length}/${mapping.length} runs are not graded yet; run \`subjects\` then \`grade\` first. No scorecard written.`);
-    process.exit(1);
-  }
-  const rows = mapping.map(m => ({ ...m, ...readJson(P('grades', `${m.id}.json`)) }));
-  const conds = Object.keys(CONFIG.conditions);
-  const S = {};
-  const lines = ['| task | cond | scores | median | probes (of 10) | npm test green | judge | docs opened |', '|---|---|---|---|---|---|---|---|'];
-  for (const task of CONFIG.tasks) for (const c of conds) {
-    const rs = rows.filter(r => r.task === task && r.cond === c);
-    const med = median(rs.map(r => r.score));
-    (S[c] ||= []).push(med);
-    lines.push(`| ${task} | ${c} | ${rs.map(r => r.score).join(', ')} | ${med} | ${rs.map(r => r.probesPassed).join(', ')} | ${rs.filter(r => r.npmTestGreen).length}/${rs.length} | ${rs.map(r => r.judge?.score).join(', ')} | ${[...new Set(rs.flatMap(r => r.audit.opened))].join(' ') || '—'} |`);
-  }
-  const agg = Object.fromEntries(Object.entries(S).map(([c, v]) => [c, v.reduce((a, b) => a + b, 0) / v.length]));
+function pruneDecisions(agg, rows) {
   const decisions = [];
   const keepHistory = agg.A - agg.B >= 2;
   decisions.push(`S_A=${agg.A.toFixed(2)} S_B=${agg.B.toFixed(2)} S_C=${agg.C.toFixed(2)}`);
@@ -351,13 +362,48 @@ function report() {
     }
   }
   decisions.push(`Rule 3: never opened -> delete: ${neverOpened.join(', ') || 'none'}`);
+  return { decisions, neverOpened };
+}
+
+// Design study (PREREGISTRATION.md, Design study): keep DESIGN.md only if D beats C by >= 2; ties go to deletion.
+function designDecisions(agg, rows) {
+  const dRuns = rows.filter(r => r.cond === 'D');
+  const openedBy = dRuns.filter(r => r.audit.opened.includes('DESIGN.md')).length;
+  const keep = agg.D - agg.C >= 2;
+  return { decisions: [
+    `S_C=${agg.C.toFixed(2)} S_D=${agg.D.toFixed(2)} (S_D - S_C = ${(agg.D - agg.C).toFixed(2)})`,
+    keep ? 'Rule: RESTORE DESIGN.md at the repo root (D beats C by >= 2)' : 'Rule: DESIGN.md stays deleted (D does not beat C by >= 2)',
+    `Descriptive: ${openedBy}/${dRuns.length} D runs opened DESIGN.md`
+  ], neverOpened: [] };
+}
+
+function report() {
+  assertStudy();
+  const mapping = readJson(P('sealed', 'mapping.json'));
+  const ungraded = mapping.filter(m => subjectStatus(m.id) !== 'ok' || !fs.existsSync(P('grades', `${m.id}.json`)));
+  if (ungraded.length) {
+    console.error(`${ungraded.length}/${mapping.length} runs are not graded yet; run \`subjects\` then \`grade\` first. No scorecard written.`);
+    process.exit(1);
+  }
+  const rows = mapping.map(m => ({ ...m, ...readJson(P('grades', `${m.id}.json`)) }));
+  const conds = STUDY_CFG.conditions;
+  const S = {};
+  const lines = ['| task | cond | scores | median | probes (of 10) | npm test green | judge | docs opened |', '|---|---|---|---|---|---|---|---|'];
+  for (const task of STUDY_CFG.tasks) for (const c of conds) {
+    const rs = rows.filter(r => r.task === task && r.cond === c);
+    const med = median(rs.map(r => r.score));
+    (S[c] ||= []).push(med);
+    lines.push(`| ${task} | ${c} | ${rs.map(r => r.score).join(', ')} | ${med} | ${rs.map(r => r.probesPassed).join(', ')} | ${rs.filter(r => r.npmTestGreen).length}/${rs.length} | ${rs.map(r => r.judge?.score).join(', ')} | ${[...new Set(rs.flatMap(r => r.audit.opened))].join(' ') || '—'} |`);
+  }
+  const agg = Object.fromEntries(Object.entries(S).map(([c, v]) => [c, v.reduce((a, b) => a + b, 0) / v.length]));
+  const { decisions, neverOpened } = (STUDY_CFG.rule === 'design' ? designDecisions : pruneDecisions)(agg, rows);
   const leaks = rows.filter(r => r.audit.leaks.length).map(r => `${r.id}(${r.cond}): ${r.audit.leaks.join(' ')}`);
-  const md = ['# Ablation scorecard', '', ...lines, '', '## Decision (pre-registered rule)', '', ...decisions.map(d => `- ${d}`), '',
+  const md = [`# Ablation scorecard (study: ${STUDY})`, '', ...lines, '', '## Decision (pre-registered rule)', '', ...decisions.map(d => `- ${d}`), '',
     '## Leaks', '', leaks.length ? leaks.map(l => `- ${l}`).join('\n') : 'none', '',
     '## Probe failures by condition', '',
     ...conds.map(c => `- ${c}: ${Object.entries(rows.filter(r => r.cond === c).flatMap(r => r.probes.filter(p => !p.pass).map(p => `${r.task.slice(0, 2)}/${p.id}`)).reduce((m, k) => ({ ...m, [k]: (m[k] || 0) + 1 }), {})).map(([k, v]) => `${k}×${v}`).join(' ') || 'none'}`)];
   fs.writeFileSync(P('scorecard.md'), md.join('\n'));
-  writeJson(P('results.json'), { agg, decisions, neverOpened, rows: rows.map(r => ({ ...r, audit: { opened: r.audit.opened, leaks: r.audit.leaks } })) });
+  writeJson(P('results.json'), { study: STUDY, agg, decisions, neverOpened, rows: rows.map(r => ({ ...r, audit: { opened: r.audit.opened, leaks: r.audit.leaks } })) });
   console.log(md.join('\n'));
 }
 
