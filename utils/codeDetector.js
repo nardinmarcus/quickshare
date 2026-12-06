@@ -34,8 +34,7 @@ function detectCodeType(code) {
   // 这些检查有最高优先级，只检查文档开头
   
   // 1.1 检查是否是完整的HTML文档
-  if (trimmedCode.startsWith('<!DOCTYPE html>') || 
-      trimmedCode.startsWith('<html')) {
+  if (/^<!doctype\s+html\b/i.test(trimmedCode) || /^<html\b/i.test(trimmedCode)) {
     debugLog('[DEBUG] 检测到完整HTML文档');
     return CODE_TYPES.HTML;
   }
