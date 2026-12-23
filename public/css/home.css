@@ -1,0 +1,472 @@
+/* =====================================================================
+   首页：粘贴 → 设置 → 发布 → 回执，一根窄栏从上到下。
+   面板、按钮、分段选择、输入框的外观在 ui.css，这里只写排布。
+   ===================================================================== */
+
+.input-section {
+  position: relative;
+}
+
+.publishing-workbench,
+.publishing-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ----- 编辑区 ----- */
+.publishing-editor {
+  transition: background-color var(--motion-fast) var(--motion-easing);
+}
+
+.publishing-editor:focus-within {
+  background: var(--fill-strong);
+}
+
+/* 文字比面板内容再缩进 8px，和圆角错开 */
+.publishing-editor .cyber-input {
+  display: block;
+  width: 100%;
+  height: 240px;
+  min-height: 120px;
+  max-height: 60vh;
+  padding: var(--space-2);
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+/* 聚焦时整块面板变深，不再给输入框单独画圈 */
+.publishing-editor .cyber-input:focus-visible {
+  outline: none;
+}
+
+/* 文字按钮高 44，类型标签高 32：用负边距抵掉差值，让标签到面板底边也是 16 */
+.content-input-toolbar {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-touch);
+  margin: var(--space-2) 0 calc((var(--control-sm) - var(--control-touch)) / 2);
+}
+
+.code-type-indicator {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 13px/1 var(--font-ui);
+}
+
+.code-type-indicator i {
+  display: none;
+}
+
+.upload-file-trigger {
+  gap: var(--space-2);
+  margin-inline: auto calc(-1 * var(--space-3));
+  font-size: 13px;
+}
+
+.loading-indicator {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: var(--z-base);
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 14px;
+  transform: translate(-50%, -50%);
+}
+
+/* ----- 发布设置 ----- */
+.publish-settings-title {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.publish-settings-toggle {
+  gap: var(--space-2);
+  max-width: 100%;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.publish-settings-toggle > span:first-child {
+  flex: none;
+}
+
+.publish-settings-summary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.publish-settings-chevron {
+  flex: none;
+  transition: rotate var(--motion-normal) var(--motion-easing);
+}
+
+.publish-settings-toggle[aria-expanded="true"] .publish-settings-chevron {
+  rotate: 180deg;
+}
+
+.publish-settings-body {
+  margin-top: var(--space-1);
+}
+
+.publish-settings-body.settings-reveal {
+  animation: publishReveal var(--motion-normal) var(--motion-easing);
+}
+
+.publish-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 152px;
+  gap: var(--space-3);
+}
+
+.publish-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.publish-field label,
+.access-policy legend {
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.publish-field :is(input, textarea) {
+  width: 100%;
+  height: var(--space-10);
+  min-height: 0;
+  padding: 0 var(--space-3);
+  font-size: 14px;
+}
+
+.publish-field textarea {
+  padding-block: var(--space-2);
+  line-height: 24px;
+  resize: none;
+}
+
+/* 到期提示平时只给读屏，出错时才占位 */
+.publish-field .field-hint:not(.error) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.access-policy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* legend 默认不参与 flex，float 之后才和选项同一行 */
+.access-policy legend {
+  float: left;
+}
+
+.password-settings {
+  flex: 1 1 100%;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.password-default-mode,
+.custom-password-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.password-custom-mode {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.custom-password-input {
+  flex: 0 1 240px;
+  min-width: 0;
+  font-family: var(--font-mono);
+}
+
+.password-custom-mode .field-hint {
+  overflow-wrap: anywhere;
+}
+
+/* ----- 操作与状态 ----- */
+.button-row,
+.button-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.button-group {
+  flex-wrap: wrap;
+}
+
+.publish-status,
+.publish-error {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.publish-status[data-state="idle"] {
+  display: none;
+}
+
+.publish-error,
+.publish-status[data-state="error"] {
+  color: var(--danger);
+}
+
+.publish-orphan-choice {
+  gap: var(--space-2);
+}
+
+.publish-orphan-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.publish-orphan-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.publish-orphan-choice .button-row {
+  justify-content: flex-start;
+  margin-top: var(--space-2);
+}
+
+/* ----- 安全预览与发布回执 ----- */
+.publish-preview,
+.result-card {
+  animation: publishReveal var(--motion-normal) var(--motion-easing);
+}
+
+.result-eyebrow,
+.result-page-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.publish-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.publish-preview-actions .icon-btn {
+  width: var(--control-touch);
+  height: var(--control-touch);
+}
+
+/* 预览的是用户内容，底色固定为纸白，不跟随深色 */
+.publish-preview-frame {
+  width: 100%;
+  height: 420px;
+  border: 0;
+  border-radius: var(--panel-inner-radius);
+  background: var(--paper);
+}
+
+.result-success-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-md);
+  height: var(--control-md);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.result-container {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--panel-inner-radius);
+  background: var(--bg);
+}
+
+.result-url {
+  color: var(--ink);
+  font: 500 14px/1.6 var(--font-mono);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .result-url:hover {
+    text-decoration: underline;
+  }
+}
+
+.result-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.result-summary dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.result-summary dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.result-password-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+}
+
+.password-label {
+  color: var(--muted);
+}
+
+.generated-password {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 14px/1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.manual-copy-output {
+  width: 100%;
+  min-height: 72px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+@supports (corner-shape: superellipse(1.25)) {
+  .result-container,
+  .generated-password {
+    corner-shape: var(--corner);
+  }
+}
+
+/* ----- 手机：主操作整行，其余并排；键值对左右对齐 ----- */
+@media (max-width: 640px) {
+  .publish-settings-toggle {
+    width: 100%;
+  }
+
+  .publish-settings-summary {
+    flex: 1;
+    text-align: start;
+  }
+
+  .publish-settings-grid,
+  .result-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .access-policy legend,
+  .access-mode-options {
+    flex: 1 1 100%;
+  }
+
+  .custom-password-row {
+    flex-wrap: wrap;
+  }
+
+  .custom-password-input {
+    flex: 1 1 60%;
+  }
+
+  .custom-password-row .link-btn {
+    margin-inline-start: calc(-1 * var(--space-2));
+  }
+
+  .button-group {
+    width: 100%;
+  }
+
+  .button-group .cyber-btn-primary {
+    flex: 1 1 100%;
+    order: -1;
+  }
+
+  .button-group .cyber-btn-secondary,
+  .result-actions .cyber-btn,
+  .publish-orphan-choice .cyber-btn {
+    flex: 1 1 auto;
+  }
+
+  .result-actions .cyber-btn-primary {
+    flex-basis: 100%;
+  }
+
+  .result-summary > div {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+/* ----- 触屏：输入框加高，字号不小于 16px（见 ui.css） ----- */
+@media (hover: none) {
+  .publishing-editor .cyber-input,
+  .publish-field :is(input, textarea),
+  .manual-copy-output {
+    font-size: 16px;
+  }
+
+  .publish-field :is(input, textarea) {
+    height: var(--control-touch);
+  }
+
+  .publish-field textarea {
+    padding-block: calc((var(--control-touch) - 24px) / 2);
+  }
+}

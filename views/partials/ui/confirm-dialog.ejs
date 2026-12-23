@@ -1,0 +1,19 @@
+<%#
+  确认对话框（UI SDK ui-alert-dialog）。打开和执行由 public/js/confirm-dialog.js 的 ConfirmDialog.open 负责。
+  参数：id；title；question 可含一处 {name}，由脚本填入对象名；warning 可选；confirmLabel；pendingLabel；
+       danger 默认 true，确认按钮用警示色。
+%><%
+  const [questionBefore, questionAfter] = question.split('{name}');
+  const isDanger = locals.danger !== false;
+%><ui-alert-dialog id="<%= id %>" pending-announcement="<%= pendingLabel %>">
+  <ui-alert-dialog-backdrop hidden></ui-alert-dialog-backdrop>
+  <ui-alert-dialog-content hidden>
+    <ui-alert-dialog-title><%= title %></ui-alert-dialog-title>
+    <ui-alert-dialog-description><%= questionBefore %><% if (questionAfter !== undefined) { %><strong id="<%= id %>-target"></strong><%= questionAfter %><% } %><% if (locals.warning) { %><span class="dialog-warning"><%= warning %></span><% } %></ui-alert-dialog-description>
+    <p id="<%= id %>-status" class="dialog-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="dialog-actions">
+      <ui-alert-dialog-close><button type="button" class="cyber-btn cyber-btn-secondary"><%= t('取消') %></button></ui-alert-dialog-close>
+      <ui-alert-dialog-close id="<%= id %>-confirm" value="confirm" action><button type="button" class="cyber-btn<%= isDanger ? ' cyber-btn-danger' : '' %>"><%= confirmLabel %></button></ui-alert-dialog-close>
+    </div>
+  </ui-alert-dialog-content>
+</ui-alert-dialog>

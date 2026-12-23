@@ -16,6 +16,7 @@
     "db:restore": "node scripts/restore-db.js",
     "db:verify-backup": "node scripts/verify-backup.js",
     "db:backup-check": "node scripts/backup-restore-check.js",
+    "vendor:ui-sdk": "node scripts/vendor-ui-sdk.js",
     "hash-password": "node scripts/hash-password.js",
     "backfill-titles": "node scripts/backfill-page-titles.js"
   },

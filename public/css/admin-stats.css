@@ -1,0 +1,253 @@
+/* 数据统计：全部是填充面板，面板之间 8，面板内 16。图形只用 ink 和 muted 两级。 */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.stats-grid > * {
+  grid-column: span 12;
+}
+
+.stat-tile {
+  grid-column: span 3;
+  gap: var(--space-1);
+}
+
+.stats-grid > .is-wide {
+  grid-column: span 7;
+}
+
+.stats-grid > .is-narrow {
+  grid-column: span 5;
+}
+
+.stats-grid .panel > h2 {
+  font-size: 15px;
+}
+
+/* ----- 首页访问 ----- */
+.access-panel {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.access-panel p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.access-panel .is-error {
+  color: var(--danger);
+}
+
+.access-panel .switch {
+  flex: none;
+}
+
+/* ----- 指标 ----- */
+.stat-tile :is(span, small) {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat-tile strong {
+  font-size: 32px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 40px;
+}
+
+.stat-tile .stat-date {
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+
+/* ----- 条形 ----- */
+.chart-summary {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bar-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-1);
+  font-size: 14px;
+}
+
+.bar-track {
+  display: flex;
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+}
+
+.bar-fill {
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  transform-origin: left center;
+  animation: barGrowX var(--motion-normal) var(--motion-easing);
+}
+
+.bar-split {
+  height: var(--space-4);
+}
+
+.bar-split .bar-fill {
+  border-radius: 0;
+}
+
+.bar-fill.is-second,
+.legend .is-second::before {
+  background: var(--muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend span::before {
+  content: "";
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+}
+
+/* ----- 访问最多 ----- */
+.top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-sm);
+  font-size: 14px;
+}
+
+.top-row a {
+  overflow: hidden;
+  font-weight: 500;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-row > span {
+  min-width: var(--space-12);
+  color: var(--muted);
+  text-align: end;
+}
+
+/* ----- 14 天 ----- */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.day-track {
+  position: relative;
+  height: 128px;
+  margin: var(--space-1) 0;
+  overflow: hidden;
+  border-radius: var(--panel-inner-radius);
+  background: var(--bg);
+}
+
+.day-fill {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--ink);
+  transform-origin: center bottom;
+  animation: barGrowY var(--motion-normal) var(--motion-easing);
+}
+
+.day.has-shares span {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@keyframes barGrowX {
+  from { transform: scaleX(0); }
+}
+
+@keyframes barGrowY {
+  from { transform: scaleY(0); }
+}
+
+@media (hover: hover) {
+  .top-row a:hover {
+    text-decoration: underline;
+  }
+}
+
+@supports (corner-shape: superellipse(1.25)) {
+  .day-track {
+    corner-shape: var(--corner);
+  }
+}
+
+@media (max-width: 860px) {
+  .stat-tile {
+    grid-column: span 6;
+  }
+
+  .stats-grid > :is(.is-wide, .is-narrow) {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 640px) {
+  .access-panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .timeline {
+    gap: var(--space-1);
+    font-size: 11px;
+  }
+
+  /* 14 个日期放不下，隔一个显示一个，保留最后一天 */
+  .day:nth-child(odd) time {
+    visibility: hidden;
+  }
+
+  .day time {
+    display: block;
+    margin-inline: calc(var(--space-2) * -1);
+    white-space: nowrap;
+  }
+}
+
+@media (hover: none) {
+  .top-row a {
+    line-height: var(--control-touch);
+  }
+}

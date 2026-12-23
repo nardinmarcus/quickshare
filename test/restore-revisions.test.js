@@ -605,7 +605,7 @@ test('detail page carries the restore panel, buttons and the restore client cont
 
   const historyJs = await request('/js/admin-history.js');
   assert.equal(historyJs.status, 200);
-  assert.match(historyJs.text, /'admin-restore': '历史恢复'/);
+  assert.match(historyJs.text, /'admin-restore': t\('历史恢复'\)/);
   assert.match(historyJs.text, /Idempotency-Key/);
   assert.match(historyJs.text, /\/restore/);
 

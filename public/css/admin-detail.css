@@ -1,0 +1,265 @@
+/* 分享详情：属性、编辑、版本冲突、正文、历史 */
+
+.admin-title + .admin-subtitle {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* ----- 属性 ----- */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.detail-grid dt {
+  margin-bottom: var(--space-1);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.detail-grid dd {
+  min-height: 24px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.detail-wide {
+  grid-column: 1 / -1;
+}
+
+.detail-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* 按钮保持 44 的点击高度，但不撑高这一行 */
+.detail-link .link-btn {
+  margin-block: calc(var(--space-2) * -1);
+}
+
+.detail-link a {
+  text-decoration: none;
+}
+
+.link-btn i {
+  margin-inline-end: var(--space-1);
+}
+
+.admin-etag-value {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* ----- 编辑 ----- */
+.edit-form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+/* 主题样例在编辑面板里，不再套一层面板 */
+.edit-form .theme-sampler-settings {
+  grid-column: 1 / -1;
+  padding: 0;
+  border-radius: 0;
+}
+
+.edit-form .field-hint {
+  margin: 0;
+}
+
+.edit-form > .action-row {
+  padding: 0 var(--panel-inset);
+}
+
+/* ----- 正文 ----- */
+#content-section .panel-head {
+  align-items: center;
+}
+
+.content-viewer {
+  display: block;
+  width: 100%;
+  min-height: 420px;
+  resize: vertical;
+  font: 400 13px/1.7 var(--font-mono);
+}
+
+.content-viewer:read-only:focus-visible {
+  outline-offset: 0;
+}
+
+.preview-frame {
+  display: block;
+  width: 100%;
+  min-height: 500px;
+  border: 0;
+  border-radius: var(--panel-inner-radius);
+  background: var(--paper);
+}
+
+/* ----- 差异 ----- */
+.diff-meta {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.diff-meta :is(th, td) {
+  width: 40%;
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diff-meta :is(th, td):first-child {
+  width: 20%;
+  color: var(--muted);
+}
+
+.diff-meta th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.diff-meta .conflict-meta-changed td {
+  background: var(--bg);
+}
+
+.diff-meta .conflict-meta-changed td:first-child {
+  border-start-start-radius: var(--panel-inner-radius);
+  border-end-start-radius: var(--panel-inner-radius);
+}
+
+.diff-meta .conflict-meta-changed td:last-child {
+  border-start-end-radius: var(--panel-inner-radius);
+  border-end-end-radius: var(--panel-inner-radius);
+}
+
+.diff-view:empty {
+  display: none;
+}
+
+.diff-view {
+  padding-inline: 0;
+}
+
+/* 行首的 + − 由脚本写进正文，不靠红绿也能分清 */
+.diff-line {
+  padding: 0 var(--space-4);
+}
+
+.diff-line-added {
+  background: var(--diff-added);
+}
+
+.diff-line-removed {
+  background: var(--diff-removed);
+}
+
+/* ----- 历史 ----- */
+.history-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.history-body > .admin-pagination {
+  margin-top: var(--space-2);
+}
+
+.admin-history-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+}
+
+.admin-history-item-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-history-item-meta {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-history-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.admin-history-item-actions .cyber-btn {
+  min-height: var(--control-sm);
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}
+
+.compare-bar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.compare-bar > span {
+  flex: 1 1 auto;
+}
+
+@supports (corner-shape: superellipse(1.25)) {
+  .preview-frame {
+    corner-shape: var(--corner);
+  }
+}
+
+@media (max-width: 860px) {
+  .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-4);
+  }
+}
+
+@media (max-width: 640px) {
+  .edit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #content-section .segmented {
+    flex: 1;
+  }
+
+  .content-viewer {
+    min-height: 320px;
+  }
+}
+
+@media (hover: none) {
+  .admin-history-item-actions .cyber-btn {
+    min-height: var(--control-touch);
+  }
+
+  .content-viewer {
+    font-size: 16px;
+  }
+}

@@ -80,7 +80,7 @@ test('applied migrations are never edited', () => {
 test('retired UI themes, web fonts and Font Awesome stay removed', () => {
   const surfaces = [
     'config.js', 'app.js', ...listFiles('views', '.ejs'), ...listFiles('routes', '.js'),
-    ...listFiles(path.join('public', 'js'), '.js'), path.join('public', 'css', 'styles.css')
+    ...listFiles(path.join('public', 'js'), '.js'), ...listFiles(path.join('public', 'css'), '.css')
   ];
   const banned = /fonts\.googleapis|fonts\.gstatic|font-?awesome|cdnjs\.cloudflare\.com\/ajax\/libs\/font|UI_THEME|theme-(hacker|cyberpunk|popart)|data-theme="(hacker|cyberpunk|popart)"/i;
   const offenders = surfaces.filter(f => banned.test(read(f)));
@@ -88,40 +88,61 @@ test('retired UI themes, web fonts and Font Awesome stay removed', () => {
     'One visual system only (monochrome single column). Icons are the .fa-* mask icons inside styles.css; no web fonts, no UI_THEME.');
 });
 
-// styles.css = `@layer legacy { … }` (old rules, shrink-only) + an unlayered tail
-// (the single-column system). New rules go in the tail.
-const LEGACY_LAYER_MAX_BYTES = 94_429;
-
-function splitStyles() {
-  const css = read(path.join('public', 'css', 'styles.css'));
-  const start = css.indexOf('@layer legacy {');
-  assert.ok(start > 0, 'styles.css must keep its `@layer legacy {` block');
-  let depth = 0;
-  let end = -1;
-  for (let i = start; i < css.length; i += 1) {
-    if (css[i] === '{') depth += 1;
-    if (css[i] === '}') { depth -= 1; if (depth === 0) { end = i; break; } }
-  }
-  return { legacy: css.slice(start, end + 1), tail: css.slice(end + 1) };
-}
-
-test('the legacy CSS layer only shrinks', () => {
-  const { legacy } = splitStyles();
-  const size = Buffer.byteLength(legacy);
-  assert.ok(size <= LEGACY_LAYER_MAX_BYTES,
-    `@layer legacy grew to ${size} bytes (max ${LEGACY_LAYER_MAX_BYTES}). Write new rules at the end of styles.css, outside the layer.`);
+// styles.css is the base sheet: reset, typography and icons. Shared-page HTML
+// fragments load it too, so component and page rules must live elsewhere.
+test('styles.css holds only element rules, helpers and icons', () => {
+  const css = read(path.join('public', 'css', 'styles.css')).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.deepEqual(css.match(/@layer [\w, ]+/g), ['@layer reset '], 'Only the reset is layered; the legacy layer is gone.');
+  assert.match(read(TOKENS_CSS), /@layer reset, components;/, 'The reset must sit below the UI SDK defaults.');
+  const classes = new Set([...css.replace(/url\([^)]*\)/g, '').matchAll(/\.([a-z][\w-]*)/g)].map(m => m[1]));
+  const extra = [...classes].filter(c => !/^(fa[srb]|fa-[a-z-]+|sr-only|hidden|app-container)$/.test(c));
+  assert.deepEqual(extra, [], 'Components go in ui.css, layout goes in the page stylesheet.');
 });
 
-test('the unlayered CSS tail draws no lines, shadows or gradients and uses tokens', () => {
-  const { tail } = splitStyles();
-  const decls = tail.replace(/\/\*[\s\S]*?\*\//g, '');
-  const lines = decls.match(/(^|[;{\s])(border(-top|-right|-bottom|-left)?|box-shadow|text-shadow)\s*:[^;}]*/g) || [];
-  const drawn = lines.filter(d => !/:\s*(none|0|0px|transparent)\s*(!important)?\s*$/i.test(d.trim()));
-  assert.deepEqual(drawn, [], 'No borders, dividers or shadows; layer with bg/fill/fill-strong instead.');
-  assert.doesNotMatch(decls, /gradient\(/i, 'No gradients');
-  const rawColors = decls.match(/#[0-9a-f]{3,8}\b/gi) || [];
-  assert.ok(rawColors.length <= 2,
-    `Use var(--bg|--fill|--fill-strong|--ink|--muted|--on-ink|--danger) instead of raw colours (found ${rawColors.join(', ')})`);
+// tokens.css is the only place design tokens are defined; every other stylesheet
+// references them. ui.css (components) and page stylesheets start on the new system.
+const TOKENS_CSS = path.join('public', 'css', 'tokens.css');
+const stripComments = css => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const definedVars = css => [...stripComments(css).matchAll(/(?:^|[;{\s])(--[a-z0-9-]+)\s*:/gi)].map(m => m[1]);
+
+test('design tokens are defined only in tokens.css', () => {
+  const tokens = new Set(definedVars(read(TOKENS_CSS)));
+  assert.ok(tokens.has('--bg') && tokens.has('--space-1'), 'tokens.css must define the base tokens');
+  const offenders = listFiles(path.join('public', 'css'), '.css')
+    .filter(f => f !== TOKENS_CSS)
+    .flatMap(f => definedVars(read(f)).filter(v => tokens.has(v)).map(v => `${f}: ${v}`));
+  assert.deepEqual(offenders, [], 'Change the value in public/css/tokens.css instead of redefining the token.');
+});
+
+test('component and page stylesheets use tokens, the 4px grid and one shadow', () => {
+  const sheets = listFiles(path.join('public', 'css'), '.css')
+    .filter(f => f !== TOKENS_CSS && !path.basename(f).startsWith('markdown-'));
+  assert.ok(sheets.length >= 9);
+  for (const file of sheets) {
+    const css = stripComments(read(file)).replace(/url\([^)]*\)/g, '');
+    assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(|gradient\(/i, `${file}: use colour tokens`);
+
+    const decls = [...css.matchAll(/(?:^|[;{])\s*([a-z-]+)\s*:\s*([^;{}]+)/gi)].map(([, prop, value]) => [prop, value.trim()]);
+    const lines = decls.filter(([prop, value]) =>
+      /^border(-(top|right|bottom|left|inline|block)(-(start|end))?)?$/.test(prop) && !/^(none|0)( !important)?$/.test(value));
+    assert.deepEqual(lines, [], `${file}: no borders or dividers; layer with bg/fill/fill-strong`);
+
+    const shadows = decls.filter(([prop, value]) =>
+      /^(box|text)-shadow$/.test(prop) && !/^(none|var\(--(shadow-float|focus-ring)\))$/.test(value));
+    assert.deepEqual(shadows, [], `${file}: only --shadow-float, on floating layers without a backdrop`);
+
+    const offGrid = decls.filter(([prop, value]) =>
+      /^(margin|padding|gap|row-gap|column-gap|inset|top|right|bottom|left)(-|$)/.test(prop)
+      && [...value.matchAll(/(\d+(?:\.\d+)?)px/g)].some(([, n]) => Number(n) % 4 !== 0));
+    assert.deepEqual(offGrid, [], `${file}: spacing is a multiple of 4px (--space-*)`);
+  }
+});
+
+test('the vendored UI SDK matches the version pinned in its build script', () => {
+  const [, version] = read(path.join('scripts', 'vendor-ui-sdk.js')).match(/(\d+\.\d+\.\d+-beta\.\d+)/);
+  for (const file of [path.join('public', 'js', 'vendor', 'ui-sdk.js'), path.join('public', 'css', 'vendor', 'ui-sdk.css')]) {
+    assert.ok(read(file).slice(0, 400).includes(version), `${file}: run \`npm run vendor:ui-sdk\` (expected ${version})`);
+  }
 });
 
 test('content types are exactly html, markdown, svg and mermaid', () => {

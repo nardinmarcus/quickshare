@@ -227,7 +227,7 @@ test('generic request logs skip GET view pages and sanitize dynamic password rou
   const unknownViewResponse = await request(
     '/view/perf-served-secret-id/private-extra-segment?token=private-unknown-query'
   );
-  const unknownReferrerResponse = await request('/css/login.css', {
+  const unknownReferrerResponse = await request('/css/gate.css', {
     headers: {
       Referer: `${baseUrl}/view/perf-served-secret-id/private-referrer-segment?token=private-referrer-query`
     }

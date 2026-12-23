@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { createTranslator } = require('../public/js/i18n');
 
 const source = fs.readFileSync(path.join(__dirname, '../public/js/admin-favorite.js'), 'utf8');
 
@@ -95,6 +96,7 @@ function runController({ isFavorite, controls, fetch }) {
     },
     fetch,
     location,
+    t: createTranslator(),
     window: { location },
     Toast: {
       success(message) {

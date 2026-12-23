@@ -87,7 +87,7 @@
   function showUnavailable(frame, status) {
     if (frame) frame.hidden = true;
     if (status) {
-      status.textContent = '样例暂不可用';
+      status.textContent = t('样例暂不可用');
       status.hidden = false;
     }
   }
@@ -110,7 +110,7 @@
     }
 
     const label = option.dataset.themeLabel || option.textContent.trim();
-    const accessibleName = `${label}主题样例`;
+    const accessibleName = t('{name}主题样例', { name: label });
     root.setAttribute('aria-label', accessibleName);
     frame.title = accessibleName;
 

@@ -210,7 +210,9 @@ test('each trusted route loads only the scripts it uses', async () => {
   assertNoInlineExecutableScript(statsPage.text);
 
   for (const response of [homepage, loginPage, passwordPage, errorPage, statsPage, auditPage, apiPage]) {
-    assert.match(response.text, /src="\/js\/theme\.js"/);
+    // 同步加载且在样式表之前，深浅色在首次绘制前就定好
+    assert.match(response.text, /<head>[\s\S]*<script src="\/js\/preferences\.js"><\/script>[\s\S]*rel="stylesheet"[\s\S]*<\/head>/);
+    assert.equal(response.text.match(/data-preference="theme"/g)?.length, 1);
     assert.doesNotMatch(response.text, /font-awesome|fonts\.googleapis/);
     assertHasUmamiTracker(response.text);
   }

@@ -98,7 +98,7 @@ test('homepage exposes preview, explicit publish states, and a complete handoff 
 test('homepage folds publish settings into a summary and keeps one result copy action', async () => {
   const homepage = await request('/');
   const script = await request('/js/main.js');
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '../public/css/ui.css'), 'utf8');
 
   // Settings start collapsed behind a toggle whose summary states the
   // effective defaults, so the idle flow is paste + publish only.
@@ -121,27 +121,50 @@ test('homepage folds publish settings into a summary and keeps one result copy a
   assert.doesNotMatch(homepage.text, /另一个发布会话/);
 
   // Publish-flow motion runs on one token set with one reveal keyframe.
-  assert.match(css, /--motion-normal:\s*200ms/);
-  assert.match(css, /--motion-easing:\s*cubic-bezier\(0\.2, 0, 0, 1\)/);
+  const tokens = fs.readFileSync(path.join(__dirname, '../public/css/tokens.css'), 'utf8');
+  assert.match(tokens, /--motion-normal:\s*200ms/);
+  assert.match(tokens, /--motion-easing:\s*cubic-bezier\(0\.2, 0, 0, 1\)/);
   assert.match(css, /@keyframes publishReveal/);
 });
 
-test('homepage layout keeps the publishing flow in one centered column', () => {
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
+test('homepage layout keeps the publishing flow in one centered column', async () => {
+  const homepage = await request('/');
+  const [tokens, ui, home] = ['tokens.css', 'ui.css', 'home.css']
+    .map(file => fs.readFileSync(path.join(__dirname, '../public/css', file), 'utf8'));
 
+  assert.match(homepage.text, /href="\/css\/home\.css"/);
   // 单栏：首页内容栏固定 700px，视口再宽也不变宽
-  assert.match(css, /--col-home:\s*700px/);
-  assert.match(css, /\.main-container\s*\{[^}]*max-width:\s*calc\(var\(--col-home\) \+ 40px\)[^}]*min-height:\s*100dvh/s);
+  assert.match(tokens, /--col-home:\s*700px/);
+  assert.match(ui, /\.main-container\s*\{[^}]*max-width:\s*calc\(var\(--col-home\) \+ 40px\)[^}]*min-height:\s*100dvh/s);
   // 内容从顶部按视口比例下移，不做垂直居中：展开发布设置时只向下生长，不把页面往上推
-  assert.match(css, /\.app-header\s*\{[^}]*margin:\s*0;[^}]*padding:\s*clamp\(40px, 15vh, 150px\) 0 30px/s);
-  assert.match(css, /\.app-footer\s*\{[^}]*margin:\s*auto 0 0/s);
-  // 输入块是填充色块，不画边框；上传入口是块内的文字控件，触控目标不小于 44px
-  assert.match(css, /\.publishing-editor\s*\{[^}]*background:\s*var\(--fill\)[^}]*border-radius:\s*var\(--radius-block\)/s);
-  assert.match(css, /\.upload-file-trigger\s*\{[^}]*min-height:\s*44px[^}]*background:\s*none[^}]*color:\s*var\(--muted\)/s);
-  assert.match(css, /\.button-row\s*\{[^}]*justify-content:\s*center/s);
-  assert.match(css, /@media \(max-width:\s*640px\)[\s\S]*?\.publish-settings-grid,\s*\.access-mode-options,\s*\.result-summary\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s);
-  // 旧的可选 UI 主题与强调色已退役
-  assert.doesNotMatch(css, /data-theme="(?:hacker|cyberpunk|popart)"/);
+  assert.match(ui, /\.app-header\s*\{[^}]*margin:\s*0;[^}]*padding:\s*clamp\(40px, 15vh, 152px\) 0 var\(--space-8\)/s);
+  assert.match(ui, /\.app-footer\s*\{[^}]*margin:\s*auto 0 0/s);
+  // 编辑区、设置、预览、回执共用同一种填充面板，里面的圆角与面板同心
+  assert.match(ui, /\.panel\s*\{[^}]*padding:\s*var\(--panel-inset\)[^}]*border-radius:\s*var\(--radius-block\)[^}]*background:\s*var\(--fill\)/s);
+  assert.match(tokens, /--panel-inner-radius:\s*calc\(var\(--radius-block\) - var\(--panel-inset\)\)/);
+  for (const name of ['publishing-editor', 'publish-settings-body', 'publish-orphan-choice', 'publish-preview', 'result-card']) {
+    assert.match(homepage.text, new RegExp(`class="${name} panel`));
+  }
+  // 上传入口是文字控件，触控目标不小于 44px
+  assert.match(homepage.text, /class="text-control upload-file-trigger"/);
+  assert.match(ui, /\.text-control\s*\{[^}]*min-height:\s*var\(--control-touch\)/s);
+  assert.match(home, /\.button-row,\s*\.button-group\s*\{[^}]*justify-content:\s*center/s);
+  assert.match(home, /@media \(max-width:\s*640px\)[\s\S]*?\.publish-settings-grid,\s*\.result-summary\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s);
+  // 触屏上输入框字号不小于 16px，否则 iOS 聚焦时会放大整页
+  assert.match(ui, /@media \(hover: none\)[\s\S]*?textarea\s*\{\s*font-size:\s*16px/);
+});
+
+test('homepage editor styling lives in CSS, not in inline script styles', async () => {
+  const script = await request('/js/main.js');
+  assert.doesNotMatch(script.text, /htmlInput\.style\./);
+});
+
+test('homepage access modes are a labelled radio group with described options', async () => {
+  const homepage = await request('/');
+  assert.match(homepage.text, /<fieldset class="access-policy">\s*<legend>访问方式<\/legend>/);
+  assert.match(homepage.text, /id="access-link"[^>]+value="link" checked aria-describedby="access-link-hint"/);
+  assert.match(homepage.text, /id="password-toggle"[^>]+value="password" aria-describedby="password-toggle-hint"/);
+  assert.match(homepage.text, /id="password-toggle-hint"[^>]*>查看前需要输入访问密码</);
 });
 
 test('browser script uses one clipboard path and manages preview and busy state', async () => {

@@ -1,4 +1,4 @@
-// 分享列表的界面偏好与弹出菜单：行高记在本机，菜单一次只开一个。
+// 分享列表的界面偏好：行高记在本机。菜单和抽屉由 UI SDK 负责。
 (function () {
   if (typeof document === 'undefined') return;
 
@@ -31,33 +31,6 @@
 
   applyDensity(readDensity());
 
-  var menus = Array.prototype.slice.call(document.querySelectorAll('details[data-menu]'));
-
-  function closeMenus(except) {
-    menus.forEach(function (menu) {
-      if (menu !== except) menu.open = false;
-    });
-  }
-
-  menus.forEach(function (menu) {
-    menu.addEventListener('toggle', function () {
-      if (menu.open) closeMenus(menu);
-    });
-  });
-
-  document.addEventListener('click', function (event) {
-    var inside = event.target.closest && event.target.closest('details[data-menu]');
-    closeMenus(inside || null);
-  });
-
-  document.addEventListener('keydown', function (event) {
-    if (event.key !== 'Escape') return;
-
-    menus.forEach(function (menu) {
-      if (!menu.open) return;
-      menu.open = false;
-      var summary = menu.querySelector('summary');
-      if (summary) summary.focus();
-    });
-  });
+  // iOS Safari 只有在页面监听触摸时才会应用 :active，按下反馈依赖它。
+  document.addEventListener('touchstart', function () {}, { passive: true });
 })();

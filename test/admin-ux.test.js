@@ -115,7 +115,7 @@ test('api scopes auto-save in place and grant rules fold into details', async ()
   assert.doesNotMatch(apis.text, /api-key-scopes-btn/);
   assert.doesNotMatch(apis.text, /保存范围/);
   assert.match(apis.text, /class="api-scope-status"[^>]*>改动会自动保存</);
-  assert.match(apis.text, /<details class="api-grant-details">/);
+  assert.match(apis.text, /<details class="disclosure">/);
   assert.match(apis.text, /范围决定能做什么，授权决定能碰哪个/);
   assert.match(script.text, /function queueScopeSave\(row\)/);
   assert.match(script.text, /保存中…/);
@@ -130,9 +130,9 @@ test('detail page copies link and password in one action and folds history guida
   assert.match(detail.text, /id="copy-public-link-btn"/);
   assert.match(detail.text, /复制链接和密码/);
   assert.match(detail.text, /查看、比较或恢复某个旧版本；恢复只改内容，不动密码与有效期。/);
-  assert.match(detail.text, /<details class="admin-history-details">/);
+  assert.match(detail.text, /<details class="disclosure">/);
   assert.match(script.text, /copyPublicLinkBtn\.addEventListener/);
-  assert.match(script.text, /链接: \$\{url\}\\n密码: \$\{password\}/);
+  assert.match(script.text, /链接: \{url\}\\n密码: \{password\}/);
 });
 
 test('audit log labels actions in Chinese and keeps the raw code in the title', async () => {
@@ -144,11 +144,12 @@ test('audit log labels actions in Chinese and keeps the raw code in the title', 
   assert.match(audit.text, /title="custom\.unknown">custom\.unknown</);
 });
 
-test('admin motion reuses the publish-flow tokens and reveal', () => {
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
+test('admin motion reuses the publish-flow tokens and reveal', async () => {
+  const read = name => fs.readFileSync(path.join(__dirname, '../public/css', name), 'utf8');
+  const detail = await authed('/admin/pages/admin-ux-page');
 
-  assert.match(css, /\.admin-modal:not\(\[hidden\]\) \.admin-modal-content,[\s\S]*?animation: publishReveal var\(--motion-normal\) var\(--motion-easing\)/);
-  assert.match(css, /@keyframes adminBarGrowX/);
-  assert.match(css, /\.admin-day-fill\s*\{[^}]*animation: adminBarGrowY var\(--motion-normal\)/s);
-  assert.match(css, /\.api-scope-status\s*\{/);
+  assert.match(read('ui.css'), /\.reveal:not\(\[hidden\]\)\s*\{\s*animation: publishReveal var\(--motion-normal\) var\(--motion-easing\)/);
+  assert.match(detail.text, /id="edit-form" class="edit-form reveal"/);
+  assert.match(detail.text, /id="content-conflict" hidden|class="panel reveal" id="content-conflict"/);
+  assert.match(read('admin-stats.css'), /\.day-fill\s*\{[^}]*animation: barGrowY var\(--motion-normal\)/s);
 });

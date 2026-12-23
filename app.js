@@ -22,6 +22,7 @@ const { createAdminRouter } = require('./routes/admin');
 const { createAdminApiKeysRouter } = require('./routes/adminApiKeys');
 const { createPageRepository } = require('./models/pageRepository');
 const { createShareOperations } = require('./services/shareOperations');
+const { localize } = require('./utils/i18n');
 const { FAVICON_VERSION } = require('./utils/faviconVersion');
 const { createPublicUrls } = require('./utils/publicUrls');
 
@@ -93,6 +94,7 @@ app.use(express.static(PUBLIC_DIR, {
   etag: true,
   setHeaders: setStaticCacheHeaders
 }));
+app.use(localize);
 app.use((req, res, next) => {
   res.locals.socialImageUrl = socialImageUrl(req);
   res.locals.faviconVersion = FAVICON_VERSION;

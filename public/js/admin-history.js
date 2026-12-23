@@ -67,13 +67,13 @@
 
   const PAGE_LIMIT = 20;
   const SOURCE_LABELS = {
-    'web-create': '网页创建',
-    'api-create': 'API 创建',
-    'admin-edit': '后台编辑',
-    'admin-restore': '历史恢复',
-    'admin-clone': '后台克隆',
-    baseline: '基线回填',
-    'legacy-update': '旧版更新'
+    'web-create': t('网页创建'),
+    'api-create': t('API 创建'),
+    'admin-edit': t('后台编辑'),
+    'admin-restore': t('历史恢复'),
+    'admin-clone': t('后台克隆'),
+    baseline: t('基线回填'),
+    'legacy-update': t('旧版更新')
   };
 
   let pageData = {};
@@ -111,16 +111,16 @@
     const data = await response.json().catch(() => null);
 
     if (!response.ok || !data || !data.success) {
-      throw new Error((data && data.error) || '请求失败');
+      throw new Error((data && data.error) || t('请求失败'));
     }
 
     return data;
   }
 
   function sourceLabel(item) {
-    const label = SOURCE_LABELS[item.source] || item.source || '未知来源';
+    const label = SOURCE_LABELS[item.source] || item.source || t('未知来源');
     return item.actorType && item.actorType !== 'owner'
-      ? label + '（' + item.actorType + '）'
+      ? label + ' (' + item.actorType + ')'
       : label;
   }
 
@@ -156,23 +156,26 @@
 
       if (isCurrent) {
         const badge = document.createElement('span');
-        badge.className = 'admin-status public';
-        badge.textContent = '当前版本';
+        badge.className = 'badge';
+        badge.textContent = t('当前版本');
         heading.appendChild(badge);
       }
 
       if (isPurged) {
         const badge = document.createElement('span');
-        badge.className = 'admin-status protected';
-        badge.textContent = '已清除';
+        badge.className = 'badge';
+        badge.textContent = t('已清除');
         heading.appendChild(badge);
       }
 
       const meta = document.createElement('div');
       meta.className = 'admin-history-item-meta';
-      meta.textContent = item.createdAtText + ' · 来源：' + sourceLabel(item)
-        + (item.restoredFromRevision ? ' · 恢复自 Revision ' + item.restoredFromRevision : '')
-        + (isPurged ? ' · 内容已于 ' + (item.purgedAtText || '') + ' 清除' : '');
+      meta.textContent = [
+        item.createdAtText,
+        t('来源：{source}', { source: sourceLabel(item) }),
+        item.restoredFromRevision && t('恢复自 Revision {revision}', { revision: item.restoredFromRevision }),
+        isPurged && t('内容已于 {time} 清除', { time: item.purgedAtText || '' })
+      ].filter(Boolean).join(' · ');
 
       main.append(heading, meta);
 
@@ -186,7 +189,7 @@
         const previewBtn = document.createElement('button');
         previewBtn.type = 'button';
         previewBtn.className = 'cyber-btn cyber-btn-secondary';
-        previewBtn.textContent = '预览';
+        previewBtn.textContent = t('预览');
         previewBtn.addEventListener('click', function () {
           showPreview(item.revision);
         });
@@ -194,7 +197,7 @@
         const sourceBtn = document.createElement('button');
         sourceBtn.type = 'button';
         sourceBtn.className = 'cyber-btn cyber-btn-secondary';
-        sourceBtn.textContent = '源码';
+        sourceBtn.textContent = t('源码');
         sourceBtn.addEventListener('click', function () {
           showSource(item.revision);
         });
@@ -202,7 +205,7 @@
         const restoreBtn = document.createElement('button');
         restoreBtn.type = 'button';
         restoreBtn.className = 'cyber-btn cyber-btn-secondary';
-        restoreBtn.textContent = '恢复';
+        restoreBtn.textContent = t('恢复');
         restoreBtn.addEventListener('click', function () {
           showRestore(item.revision);
         });
@@ -212,7 +215,7 @@
         compareBtn.className = 'cyber-btn cyber-btn-secondary';
         compareBtn.dataset.compareToggle = item.revision;
         compareBtn.setAttribute('aria-pressed', 'false');
-        compareBtn.textContent = '加入对比';
+        compareBtn.textContent = t('加入对比');
         compareBtn.addEventListener('click', function () {
           toggleCompareSelection(item.revision);
         });
@@ -225,7 +228,7 @@
           const purgeBtn = document.createElement('button');
           purgeBtn.type = 'button';
           purgeBtn.className = 'cyber-btn cyber-btn-secondary';
-          purgeBtn.textContent = '清除';
+          purgeBtn.textContent = t('永久清除');
           purgeBtn.addEventListener('click', function () {
             showPurge(item.revision);
           });
@@ -244,7 +247,8 @@
     const pageCount = Math.max(1, Math.ceil(listTotal / PAGE_LIMIT));
 
     pagerEl.hidden = listTotal === 0;
-    pageInfoEl.textContent = '第 ' + (listPageIndex + 1) + ' / ' + pageCount + ' 页 · 共 ' + listTotal + ' 个版本';
+    pageInfoEl.textContent = t('第 {page} / {pages} 页', { page: listPageIndex + 1, pages: pageCount })
+      + ' · ' + t('共 {count} 个版本', { count: listTotal });
     prevBtn.disabled = listPageIndex <= 0;
     nextBtn.disabled = listPageIndex + 1 >= pageCount;
   }
@@ -253,7 +257,7 @@
     const seq = ++listSeq;
     invalidateCompare();
 
-    statusEl.textContent = '正在加载历史…';
+    statusEl.textContent = t('正在加载历史…');
     retryBtn.hidden = true;
     listEl.textContent = '';
     pagerEl.hidden = true;
@@ -269,8 +273,8 @@
 
       if (data.total === 0) {
         statusEl.textContent = currentRevision
-          ? '暂无历史版本。'
-          : '该分享尚未建立基线版本，暂无历史。';
+          ? t('暂无历史版本。')
+          : t('该分享尚未建立基线版本，暂无历史。');
         renderPager();
         return;
       }
@@ -281,7 +285,7 @@
     } catch (error) {
       if (seq !== listSeq) return;
 
-      statusEl.textContent = '历史加载失败，请稍后重试。';
+      statusEl.textContent = t('历史加载失败，请稍后重试。');
       retryBtn.hidden = false;
     }
   }
@@ -300,7 +304,7 @@
       const selected = selectedRevisions.includes(revision);
 
       button.setAttribute('aria-pressed', String(selected));
-      button.textContent = selected ? '取消选择' : '加入对比';
+      button.textContent = selected ? t('取消选择') : t('加入对比');
       button.disabled = !selected && selectedRevisions.length >= 2;
     });
 
@@ -312,7 +316,7 @@
     compareBar.hidden = false;
 
     if (selectedRevisions.length === 1) {
-      compareSelectionEl.textContent = '已选 Revision ' + selectedRevisions[0] + '，再选择一个版本进行比较';
+      compareSelectionEl.textContent = t('已选 Revision {revision}，再选择一个版本进行比较', { revision: selectedRevisions[0] });
       compareRunBtn.disabled = true;
     } else {
       const [before, after] = sortedSelection();
@@ -346,7 +350,7 @@
 
     sourcePanel.hidden = false;
     sourceTitle.textContent = 'Revision ' + revision;
-    sourceStatus.textContent = '正在加载源码…';
+    sourceStatus.textContent = t('正在加载源码…');
     sourceBody.textContent = '';
     sourcePanel.scrollIntoView({ block: 'nearest' });
 
@@ -357,14 +361,14 @@
 
       const snapshot = data.revision;
       sourceTitle.textContent = 'Revision ' + snapshot.revision + ' · ' + (snapshot.codeType || 'html');
-      sourceStatus.textContent = snapshot.createdAtText + ' · 来源：' + sourceLabel(snapshot);
+      sourceStatus.textContent = snapshot.createdAtText + ' · ' + t('来源：{source}', { source: sourceLabel(snapshot) });
       // Plain-text only: the raw source is assigned as text, never
       // parsed or executed.
       sourceBody.textContent = snapshot.htmlContent || '';
     } catch (error) {
       if (seq !== readSeq) return;
 
-      sourceStatus.textContent = '源码加载失败，请稍后重试。';
+      sourceStatus.textContent = t('源码加载失败，请稍后重试。');
       sourceBody.textContent = '';
     }
   }
@@ -391,16 +395,16 @@
     compareMetaBody.textContent = '';
 
     const rows = [
-      ['标题', before.title, after.title],
-      ['简介', before.description, after.description],
-      ['Markdown 主题', before.markdownTheme, after.markdownTheme],
-      ['内容类型', before.codeType, after.codeType]
+      [t('标题'), before.title, after.title],
+      [t('简介'), before.description, after.description],
+      [t('Markdown 主题'), before.markdownTheme, after.markdownTheme],
+      [t('内容类型'), before.codeType, after.codeType]
     ];
     let changed = false;
 
     rows.forEach(function ([label, beforeValue, afterValue]) {
-      const beforeText = beforeValue == null || beforeValue === '' ? '（空）' : String(beforeValue);
-      const afterText = afterValue == null || afterValue === '' ? '（空）' : String(afterValue);
+      const beforeText = beforeValue == null || beforeValue === '' ? t('（空）') : String(beforeValue);
+      const afterText = afterValue == null || afterValue === '' ? t('（空）') : String(afterValue);
       const row = document.createElement('tr');
 
       if (beforeText !== afterText) {
@@ -430,7 +434,7 @@
     compareResult.hidden = false;
     compareTitle.textContent = 'Revision ' + beforeRevision + ' ↔ Revision ' + afterRevision;
     compareMeta.hidden = true;
-    compareStatus.textContent = '正在读取所选版本…';
+    compareStatus.textContent = t('正在读取所选版本…');
     compareDiff.textContent = '';
     compareBeforeFull.textContent = '';
     compareAfterFull.textContent = '';
@@ -452,7 +456,7 @@
     } catch (error) {
       if (seq !== compareSeq) return;
 
-      compareStatus.textContent = '读取所选版本失败，请稍后重试。';
+      compareStatus.textContent = t('读取所选版本失败，请稍后重试。');
       return;
     }
 
@@ -463,10 +467,10 @@
     compareBeforeFull.textContent = before.htmlContent || '';
     compareAfterFull.textContent = after.htmlContent || '';
 
-    compareStatus.textContent = '正在比较差异…';
+    compareStatus.textContent = t('正在比较差异…');
 
     if (!window.SourceDiff) {
-      compareStatus.textContent = '比较失败，未能完成比较。可分别查看两个版本的完整正文。';
+      compareStatus.textContent = t('比较失败，未能完成比较。可分别查看两个版本的完整正文。');
       return;
     }
 
@@ -481,7 +485,7 @@
 
       if (result.status !== 'ok') {
         compareDiff.textContent = '';
-        compareStatus.textContent = '差异过大，未完成比较。可分别查看两个版本的完整正文。';
+        compareStatus.textContent = t('差异过大，未完成比较。可分别查看两个版本的完整正文。');
         return;
       }
 
@@ -493,17 +497,17 @@
       );
 
       compareStatus.textContent = hasChanges
-        ? '红色为 Revision ' + beforeRevision + ' 中的行，绿色为 Revision ' + afterRevision + ' 中的行。'
+        ? t('红色为 Revision {before} 中的行，绿色为 Revision {after} 中的行。', { before: beforeRevision, after: afterRevision })
         : metaChanged
-          ? '正文内容没有差异（差异仅在标题、简介或主题字段）。'
-          : '两个版本完全相同。';
+          ? t('正文内容没有差异（差异仅在标题、简介或主题字段）。')
+          : t('两个版本完全相同。');
     } catch (error) {
       if (seq !== compareSeq) return;
 
       // A Worker failure reaches a truthful unfinished state with both
       // raw sources available — never a permanent loading label.
       compareDiff.textContent = '';
-      compareStatus.textContent = '比较失败，未能完成比较。可分别查看两个版本的完整正文。';
+      compareStatus.textContent = t('比较失败，未能完成比较。可分别查看两个版本的完整正文。');
     }
   }
 
@@ -577,15 +581,17 @@
     }
 
     restorePanel.hidden = false;
-    restoreTitle.textContent = 'Revision ' + pendingRestore.sourceRevision
-      + ' → 当前 Revision ' + (currentRevision || '（尚未建立基线）');
+    restoreTitle.textContent = t('Revision {source} → 当前 Revision {current}', {
+      source: pendingRestore.sourceRevision,
+      current: currentRevision || t('（尚未建立基线）')
+    });
     restoreConfirmBtn.disabled = restoreBusy;
   }
 
   function showRestore(sourceRevision) {
     pendingRestore = { sourceRevision };
     restoreStatus.textContent = sourceRevision === currentRevision
-      ? '所选版本就是当前版本：确认后不会产生新版本，恢复结果仍会被记录。'
+      ? t('所选版本就是当前版本：确认后不会产生新版本，恢复结果仍会被记录。')
       : '';
     renderRestorePanel();
     restorePanel.scrollIntoView({ block: 'nearest' });
@@ -610,7 +616,7 @@
 
     restoreBusy = true;
     restoreConfirmBtn.disabled = true;
-    restoreStatus.textContent = '正在恢复…';
+    restoreStatus.textContent = t('正在恢复…');
 
     try {
       const response = await fetch(apiUrl('/revisions/' + encodeURIComponent(sourceRevision) + '/restore'), {
@@ -634,8 +640,7 @@
         currentRevision = data.contentRevision || currentRevision;
         currentEtag = data.contentEtag || currentEtag;
         publishRevisionChanged();
-        restoreStatus.textContent = '内容已被更新，当前已是 Revision ' + data.contentRevision
-          + '，恢复未执行。请确认最新版本后再次点击确认恢复。';
+        restoreStatus.textContent = t('内容已被更新，当前已是 Revision {revision}，恢复未执行。请确认最新版本后再次点击确认恢复。', { revision: data.contentRevision });
         renderRestorePanel();
         loadList();
         return;
@@ -643,35 +648,35 @@
 
       if (response.status === 409 && data && data.code === 'idempotency_conflict') {
         clearRestoreIntent();
-        restoreStatus.textContent = '该恢复操作标识已用于其他请求，操作标识已重置，请确认后重试。';
+        restoreStatus.textContent = t('该恢复操作标识已用于其他请求，操作标识已重置，请确认后重试。');
         return;
       }
 
       if (response.status === 410) {
         clearRestoreIntent();
         restoreStatus.textContent = data && data.code === 'revision_unavailable'
-          ? '该版本内容已被清除，无法恢复。'
-          : '该恢复的原结果已不可用（分享可能已被删除）。';
+          ? t('该版本内容已被清除，无法恢复。')
+          : t('该恢复的原结果已不可用（分享可能已被删除）。');
         return;
       }
 
       if (response.status === 404) {
-        restoreStatus.textContent = '该版本不存在，恢复未执行。';
+        restoreStatus.textContent = t('该版本不存在，恢复未执行。');
         return;
       }
 
       if (response.status === 428) {
-        restoreStatus.textContent = '缺少版本前置条件，恢复未执行。请取消后重新打开恢复确认。';
+        restoreStatus.textContent = t('缺少版本前置条件，恢复未执行。请取消后重新打开恢复确认。');
         return;
       }
 
       if (response.status === 503) {
-        restoreStatus.textContent = '发布维护中，暂时无法恢复，请稍后再试。';
+        restoreStatus.textContent = t('发布维护中，暂时无法恢复，请稍后再试。');
         return;
       }
 
       if (!response.ok || !data || !data.success) {
-        throw new Error((data && data.error) || '恢复失败');
+        throw new Error((data && data.error) || t('恢复失败'));
       }
 
       clearRestoreIntent();
@@ -684,17 +689,15 @@
       // line while it runs and would wipe a message set before it.
       await loadList();
 
-      statusEl.textContent = data.unchanged
-        ? 'Revision ' + data.sourceRevision + ' 与当前内容相同，未产生新版本。'
-          + (data.replayed ? '（此前提交已生效）' : '')
-        : '已恢复：Revision ' + data.sourceRevision + ' 已写入为新的当前版本 Revision '
-          + data.contentRevision + '。'
-          + (data.replayed ? '（此前提交已生效）' : '');
+      statusEl.textContent = (data.unchanged
+        ? t('Revision {source} 与当前内容相同，未产生新版本。', { source: data.sourceRevision })
+        : t('已恢复：Revision {source} 已写入为新的当前版本 Revision {current}。', { source: data.sourceRevision, current: data.contentRevision }))
+        + (data.replayed ? t('（此前提交已生效）') : '');
     } catch (error) {
       // A network failure leaves the outcome unknown: the intent is
       // kept, so confirming again replays the committed result instead
       // of restoring twice. Nothing is ever retried automatically.
-      restoreStatus.textContent = '网络异常，恢复结果未知。可再次点击确认恢复：将使用同一操作标识，服务器会返回已提交的结果，不会重复恢复。';
+      restoreStatus.textContent = t('网络异常，恢复结果未知。可再次点击确认恢复：将使用同一操作标识，服务器会返回已提交的结果，不会重复恢复。');
     } finally {
       restoreBusy = false;
       if (pendingRestore) {
@@ -727,7 +730,7 @@
     }
 
     purgePanel.hidden = false;
-    purgeTitle.textContent = 'Revision ' + pendingPurge.revision + ' · 分享 ' + shareId;
+    purgeTitle.textContent = 'Revision ' + pendingPurge.revision + ' · ' + t('分享') + ' ' + shareId;
     purgeTargetEl.textContent = 'Revision ' + pendingPurge.revision;
     purgeConfirmBtn.disabled = purgeBusy
       || purgeConfirmInput.value.trim() !== pendingPurge.revision;
@@ -754,13 +757,13 @@
     const revision = pendingPurge.revision;
 
     if (purgeConfirmInput.value.trim() !== revision) {
-      purgeStatus.textContent = '输入的版本号与要清除的版本不一致，清除未执行。';
+      purgeStatus.textContent = t('输入的版本号与要清除的版本不一致，清除未执行。');
       return;
     }
 
     purgeBusy = true;
     purgeConfirmBtn.disabled = true;
-    purgeStatus.textContent = '正在清除…';
+    purgeStatus.textContent = t('正在清除…');
 
     try {
       const response = await fetch(apiUrl('/revisions/' + encodeURIComponent(revision) + '/purge'), {
@@ -775,27 +778,27 @@
       const data = await response.json().catch(() => null);
 
       if (response.status === 409) {
-        purgeStatus.textContent = '不能清除当前版本，清除未执行。';
+        purgeStatus.textContent = t('不能清除当前版本，清除未执行。');
         return;
       }
 
       if (response.status === 404) {
-        purgeStatus.textContent = '该版本不存在，清除未执行。';
+        purgeStatus.textContent = t('该版本不存在，清除未执行。');
         return;
       }
 
       if (response.status === 400) {
-        purgeStatus.textContent = '清除确认不匹配，清除未执行。请重新输入版本号确认。';
+        purgeStatus.textContent = t('清除确认不匹配，清除未执行。请重新输入版本号确认。');
         return;
       }
 
       if (response.status === 503) {
-        purgeStatus.textContent = '发布维护中，暂时无法清除，请稍后再试。';
+        purgeStatus.textContent = t('发布维护中，暂时无法清除，请稍后再试。');
         return;
       }
 
       if (!response.ok || !data || !data.success) {
-        throw new Error((data && data.error) || '清除失败');
+        throw new Error((data && data.error) || t('清除失败'));
       }
 
       hidePurge();
@@ -814,13 +817,13 @@
       await loadList();
 
       statusEl.textContent = data.alreadyPurged
-        ? 'Revision ' + revision + ' 的内容此前已被清除，仅保留墓碑记录。'
-        : 'Revision ' + revision + ' 保存在线上的内容已永久清除，仅保留墓碑记录。';
+        ? t('Revision {revision} 的内容此前已被清除，仅保留墓碑记录。', { revision })
+        : t('Revision {revision} 保存在线上的内容已永久清除，仅保留墓碑记录。', { revision });
     } catch (error) {
       // A network failure leaves the outcome unknown: purge is
       // idempotent on the server, so confirming again is safe and
       // reports the already-purged state instead of failing.
-      purgeStatus.textContent = '网络异常，清除结果未知。可再次点击确认清除：重复清除不会产生额外影响。';
+      purgeStatus.textContent = t('网络异常，清除结果未知。可再次点击确认清除：重复清除不会产生额外影响。');
     } finally {
       purgeBusy = false;
       if (pendingPurge) {

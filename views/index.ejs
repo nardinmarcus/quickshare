@@ -3,36 +3,36 @@
 <div class="main-container">
   <header class="app-header">
     <h1 class="app-title">QuickShare</h1>
-    <p class="app-description">粘贴代码，一键分享</p>
+    <p class="app-description"><%= t('粘贴代码，一键分享') %></p>
   </header>
 
   <div class="content-area">
     <div class="input-card">
       <div class="input-section">
         <div id="loading-indicator" class="loading-indicator">
-          <div class="spinner"></div>
-          <span>处理中...</span>
+          <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+          <span><%= t('处理中...') %></span>
         </div>
 
-        <div id="publishing-workbench" class="publishing-workbench">
-          <div class="publishing-editor">
+        <div id="publishing-workbench" class="publishing-workbench" data-unsaved="fields">
+          <div class="publishing-editor panel">
             <div id="code-input-container" role="tabpanel">
-              <label for="html-input" class="sr-only">分享内容</label>
-              <textarea id="html-input" class="cyber-input" placeholder="在这里粘贴你的 HTML / Markdown / SVG / Mermaid 代码..."></textarea>
+              <label for="html-input" class="sr-only"><%= t('分享内容') %></label>
+              <textarea id="html-input" class="cyber-input" placeholder="<%= t('在这里粘贴你的 HTML / Markdown / SVG / Mermaid 代码...') %>"></textarea>
               <div class="content-input-toolbar">
                 <div id="code-type-indicator" class="code-type-indicator html-type">
                   <i class="fas fa-code" aria-hidden="true"></i>
                   <span id="code-type-text">HTML</span>
                 </div>
-                <label id="upload-file-trigger" for="html-file" class="upload-file-trigger" aria-label="上传文件">
+                <label id="upload-file-trigger" for="html-file" class="text-control upload-file-trigger" aria-label="<%= t('上传文件') %>">
                   <i class="fas fa-file-upload" aria-hidden="true"></i>
-                  <span>上传文件</span>
+                  <span><%= t('上传文件') %></span>
                 </label>
               </div>
             </div>
 
             <div class="hidden">
-              <input id="html-file" type="file" class="hidden" accept=".html,.htm,.md,.markdown,.svg,.mmd,.mermaid" aria-label="上传文件" />
+              <input id="html-file" type="file" class="hidden" accept=".html,.htm,.md,.markdown,.svg,.mmd,.mermaid" aria-label="<%= t('上传文件') %>" />
               <p id="file-name" class="file-name-text"></p>
             </div>
           </div>
@@ -48,75 +48,72 @@
           <div class="publishing-controls">
             <section id="publish-settings" class="publish-settings" aria-labelledby="publish-settings-title">
               <h2 id="publish-settings-title" class="publish-settings-title">
-                <button type="button" id="publish-settings-toggle" class="publish-settings-toggle" aria-expanded="false" aria-controls="publish-settings-body">
-                  <span>发布设置</span>
-                  <span id="publish-settings-summary" class="publish-settings-summary">持有链接可访问 · 长期有效 · 自动提取标题</span>
+                <button type="button" id="publish-settings-toggle" class="text-control publish-settings-toggle" aria-expanded="false" aria-controls="publish-settings-body">
+                  <span><%= t('发布设置') %></span>
+                  <span id="publish-settings-summary" class="publish-settings-summary"><%= t('持有链接可访问 · 长期有效 · 自动提取标题') %></span>
                   <i class="fas fa-chevron-down publish-settings-chevron" aria-hidden="true"></i>
                 </button>
               </h2>
 
-              <div id="publish-settings-body" class="publish-settings-body" hidden>
+              <div id="publish-settings-body" class="publish-settings-body panel" hidden>
               <div class="publish-settings-grid">
                 <div class="publish-field">
-                  <label for="share-title">标题（可选）</label>
-                  <input type="text" id="share-title" maxlength="160" placeholder="留空时自动提取标题">
+                  <label for="share-title"><%= t('标题（可选）') %></label>
+                  <input type="text" id="share-title" maxlength="160" placeholder="<%= t('留空时自动提取标题') %>">
                 </div>
                 <div class="publish-field">
-                  <label for="share-description">描述（可选）</label>
-                  <textarea id="share-description" rows="2" maxlength="500" placeholder="用于分享摘要"></textarea>
+                  <label for="share-description"><%= t('描述（可选）') %></label>
+                  <textarea id="share-description" rows="2" maxlength="500" placeholder="<%= t('用于分享摘要') %>"></textarea>
                 </div>
                 <div class="publish-field">
-                  <label for="share-expires">到期日期（可选）</label>
+                  <label for="share-expires"><%= t('到期日期（可选）') %></label>
                   <input type="date" id="share-expires" aria-describedby="share-expires-hint">
-                  <span id="share-expires-hint" class="field-hint">将在所选日期结束后到期</span>
+                  <span id="share-expires-hint" class="field-hint"><%= t('将在所选日期结束后到期') %></span>
                 </div>
               </div>
 
               <fieldset class="access-policy">
-                <legend>访问方式</legend>
-                <div class="access-mode-options">
-                  <label class="access-mode-option" for="access-link">
-                    <input type="radio" id="access-link" name="access-mode" value="link" checked>
-                    <span>
-                      <strong>持有链接可访问</strong>
-                      <small>任何拿到链接的人都可以查看</small>
-                    </span>
+                <legend><%= t('访问方式') %></legend>
+                <div class="segmented access-mode-options">
+                  <label for="access-link">
+                    <input type="radio" class="sr-only" id="access-link" name="access-mode" value="link" checked aria-describedby="access-link-hint">
+                    <span><%= t('持有链接可访问') %></span>
                   </label>
-                  <label class="access-mode-option" for="password-toggle">
-                    <input type="radio" id="password-toggle" name="access-mode" value="password">
-                    <span>
-                      <strong>密码保护</strong>
-                      <small>查看前需要输入访问密码</small>
-                    </span>
+                  <label for="password-toggle">
+                    <input type="radio" class="sr-only" id="password-toggle" name="access-mode" value="password" aria-describedby="password-toggle-hint">
+                    <span><%= t('密码保护') %></span>
                   </label>
                 </div>
 
+                <span id="access-link-hint" class="sr-only"><%= t('任何拿到链接的人都可以查看') %></span>
+                <span id="password-toggle-hint" class="sr-only"><%= t('查看前需要输入访问密码') %></span>
+
                 <div id="password-settings" class="password-settings hidden">
                   <div id="password-default-mode" class="password-default-mode">
-                    <span id="password-mode-summary" aria-live="polite">自动生成 6 位数字密码</span>
-                    <button type="button" id="use-custom-password-btn" class="mode-switch-btn">改用自定义密码</button>
+                    <span id="password-mode-summary" aria-live="polite"><%= t('自动生成 6 位数字密码') %></span>
+                    <button type="button" id="use-custom-password-btn" class="link-btn"><%= t('改用自定义密码') %></button>
                   </div>
 
                   <div id="password-custom-mode" class="password-custom-mode hidden">
-                    <label for="custom-password-input">自定义密码</label>
+                    <label class="sr-only" for="custom-password-input"><%= t('自定义密码') %></label>
                     <div class="custom-password-row">
                       <input
                         type="password"
                         id="custom-password-input"
                         class="custom-password-input"
-                        placeholder="4–12 位"
+                        placeholder="<%= t('4–12 位') %>"
                         minlength="4"
                         autocomplete="new-password"
                         aria-describedby="custom-password-hint"
                         aria-invalid="false"
                       >
-                      <button type="button" id="toggle-custom-password" class="toggle-password-btn" aria-label="显示密码">
+                      <button type="button" id="toggle-custom-password" class="icon-btn" aria-label="<%= t('显示密码') %>">
                         <i class="fas fa-eye" aria-hidden="true"></i>
                       </button>
-                      <button type="button" id="cancel-custom-password" class="mode-switch-btn">改用自动密码</button>
+                      <button type="button" id="cancel-custom-password" class="link-btn"><%= t('改用自动密码') %></button>
                     </div>
-                    <span class="field-hint">填好直接点「发布并生成链接」即可，不用先确认。</span>
-                    <span id="custom-password-hint" class="field-hint" aria-live="polite">4–12 位，仅可包含英文字母、数字及 !@#$%^&amp;*()_+-=.,?~</span>
+                    <span class="sr-only"><%= t('填好直接点「发布并生成链接」即可，不用先确认。') %></span>
+                    <span id="custom-password-hint" class="field-hint" aria-live="polite"><%= t('4–12 位，仅可包含英文字母、数字及 !@#$%^&*()_+-=.,?~') %></span>
                   </div>
                 </div>
               </fieldset>
@@ -125,26 +122,26 @@
 
             <div class="button-row">
               <div class="button-group">
-                <button id="clear-button" class="text-control" type="button" aria-label="清空内容">
-                  清除
+                <button id="clear-button" class="text-control" type="button" aria-label="<%= t('清空内容') %>">
+                  <%= t('清除') %>
                 </button>
                 <button id="prepublish-preview-button" class="cyber-btn cyber-btn-secondary" type="button" aria-busy="false">
-                  <i class="fas fa-eye mr-1" aria-hidden="true"></i>安全预览
+                  <i class="fas fa-eye mr-1" aria-hidden="true"></i><%= t('安全预览') %>
                 </button>
-                <button id="generate-button" class="cyber-btn cyber-btn-primary" aria-label="发布并生成链接" aria-busy="false">
-                  发布并生成链接
+                <button id="generate-button" class="cyber-btn cyber-btn-primary" aria-label="<%= t('发布并生成链接') %>" aria-busy="false">
+                  <%= t('发布并生成链接') %>
                 </button>
               </div>
             </div>
 
-            <p id="publish-status" class="publish-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">准备发布</p>
+            <p id="publish-status" class="publish-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle"><%= t('准备发布') %></p>
             <p id="publish-error" class="publish-error hidden" role="alert" tabindex="-1"></p>
-            <div id="publish-orphan-choice" class="publish-orphan-choice hidden" role="group" aria-labelledby="publish-orphan-title">
-              <p id="publish-orphan-title" class="publish-orphan-title">上次发布没确认成功</p>
-              <p class="publish-orphan-text">上次点发布后，页面没等到服务器的确认，所以不确定那次到底发出去没有。重新发布最省事，但如果上次其实已经成功，可能会多出一条重复的分享；也可以先取消，去管理后台确认后再回来。</p>
+            <div id="publish-orphan-choice" class="publish-orphan-choice panel hidden" role="group" aria-labelledby="publish-orphan-title">
+              <p id="publish-orphan-title" class="publish-orphan-title"><%= t('上次发布没确认成功') %></p>
+              <p class="publish-orphan-text"><%= t('上次点发布后，页面没等到服务器的确认，所以不确定那次到底发出去没有。重新发布最省事，但如果上次其实已经成功，可能会多出一条重复的分享；也可以先取消，去管理后台确认后再回来。') %></p>
               <div class="button-row">
-                <button id="publish-orphan-abandon" type="button" class="cyber-btn cyber-btn-secondary">重新发布</button>
-                <button id="publish-orphan-cancel" type="button" class="cyber-btn cyber-btn-secondary">先取消</button>
+                <button id="publish-orphan-abandon" type="button" class="cyber-btn cyber-btn-secondary"><%= t('重新发布') %></button>
+                <button id="publish-orphan-cancel" type="button" class="cyber-btn cyber-btn-secondary"><%= t('先取消') %></button>
               </div>
             </div>
           </div>
@@ -152,11 +149,11 @@
       </div>
     </div>
 
-    <section id="publish-preview" class="publish-preview" aria-labelledby="publish-preview-title" hidden>
-      <div class="publish-preview-header">
+    <section id="publish-preview" class="publish-preview panel" aria-labelledby="publish-preview-title" hidden>
+      <div class="panel-head">
         <div>
-          <p class="result-eyebrow">发布前检查</p>
-          <h2 id="publish-preview-title" class="section-title" tabindex="-1">安全预览</h2>
+          <p class="result-eyebrow"><%= t('发布前检查') %></p>
+          <h2 id="publish-preview-title" class="panel-title" tabindex="-1"><%= t('安全预览') %></h2>
         </div>
         <div class="publish-preview-actions">
           <a
@@ -166,9 +163,9 @@
             rel="noopener noreferrer"
             hidden
           >
-            <i class="fas fa-external-link-alt mr-1" aria-hidden="true"></i>新标签打开
+            <i class="fas fa-external-link-alt mr-1" aria-hidden="true"></i><%= t('新标签打开') %>
           </a>
-          <button id="close-publish-preview" type="button" class="action-btn action-btn-neutral" aria-label="关闭预览">
+          <button id="close-publish-preview" type="button" class="icon-btn" aria-label="<%= t('关闭预览') %>">
             <i class="fas fa-times" aria-hidden="true"></i>
           </button>
         </div>
@@ -176,17 +173,17 @@
       <iframe
         id="publish-preview-frame"
         class="publish-preview-frame"
-        title="待发布内容预览"
+        title="<%= t('待发布内容预览') %>"
         sandbox="allow-scripts"
         referrerpolicy="no-referrer"
       ></iframe>
     </section>
 
-    <section id="result-section" class="result-card hidden" aria-labelledby="result-title">
-      <div class="result-heading">
+    <section id="result-section" class="result-card panel hidden" data-unsaved="visible" aria-labelledby="result-title">
+      <div class="panel-head">
         <div>
-          <p id="result-eyebrow" class="result-eyebrow">发布回执</p>
-          <h2 id="result-title" class="section-title" tabindex="-1">已发布</h2>
+          <p id="result-eyebrow" class="result-eyebrow"><%= t('发布回执') %></p>
+          <h2 id="result-title" class="panel-title" tabindex="-1"><%= t('已发布') %></h2>
           <p id="result-page-title" class="result-page-title"></p>
         </div>
         <span class="result-success-mark" aria-hidden="true"><i class="fas fa-check"></i></span>
@@ -196,43 +193,41 @@
         <a id="result-url" class="result-url" href="#" target="_blank" rel="noopener noreferrer"></a>
       </div>
 
-      <dl class="result-summary" aria-label="分享设置摘要">
+      <dl class="result-summary" aria-label="<%= t('分享设置摘要') %>">
         <div>
-          <dt>内容类型</dt>
+          <dt><%= t('内容类型') %></dt>
           <dd id="result-type">—</dd>
         </div>
         <div>
-          <dt>访问方式</dt>
+          <dt><%= t('访问方式') %></dt>
           <dd id="result-access">—</dd>
         </div>
         <div>
-          <dt>有效期</dt>
+          <dt><%= t('有效期') %></dt>
           <dd id="result-expiry">—</dd>
         </div>
       </dl>
 
       <div id="result-password-row" class="result-password-row hidden">
-        <span class="password-label">访问密码：</span>
+        <span class="password-label"><%= t('访问密码：') %></span>
         <code id="generated-password" class="generated-password"></code>
-        <button type="button" id="copy-password-button" class="result-text-button">复制密码</button>
+        <button type="button" id="copy-password-button" class="link-btn"><%= t('复制密码') %></button>
       </div>
 
       <div class="result-actions">
         <button id="open-share-button" type="button" class="cyber-btn cyber-btn-primary">
-          <i class="fas fa-external-link-alt mr-1" aria-hidden="true"></i>打开分享页
+          <i class="fas fa-external-link-alt mr-1" aria-hidden="true"></i><%= t('打开分享页') %>
         </button>
         <button id="copy-button" type="button" class="cyber-btn cyber-btn-secondary">
-          <i class="fas fa-copy mr-1" aria-hidden="true"></i>复制链接
+          <i class="fas fa-copy mr-1" aria-hidden="true"></i><%= t('复制链接') %>
         </button>
-        <button id="continue-button" type="button" class="cyber-btn cyber-btn-secondary"><i class="fas fa-plus mr-1" aria-hidden="true"></i>继续创建</button>
+        <button id="continue-button" type="button" class="cyber-btn cyber-btn-secondary"><i class="fas fa-plus mr-1" aria-hidden="true"></i><%= t('继续创建') %></button>
       </div>
-      <textarea id="manual-copy-output" class="manual-copy-output" aria-label="待手动复制的内容" readonly hidden></textarea>
+      <textarea id="manual-copy-output" class="manual-copy-output" aria-label="<%= t('待手动复制的内容') %>" readonly hidden></textarea>
     </section>
   </div>
 
-  <footer class="app-footer">
-    <p class="footer-text">&copy;2026 <a href="https://x.com/nardinmarcus" target="_blank" rel="noopener noreferrer">Namoo</a></p>
-  </footer>
+  <%- include('partials/site-footer') %>
 </div>
 
 <script src="/js/theme-sampler.js"></script>

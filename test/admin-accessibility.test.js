@@ -95,7 +95,7 @@ test('admin sections share a Chinese navigation with the current page identified
   for (const [route, current] of routes) {
     const response = await adminRequest(route);
     assert.equal(response.status, 200);
-    assert.match(response.text, /<nav class="admin-actions admin-nav" aria-label="管理后台">/);
+    assert.match(response.text, /<nav class="segmented admin-nav" aria-label="管理后台">/);
     assert.match(response.text, new RegExp(`data-nav-id="${current}"[^>]+aria-current="page"`));
     assert.match(response.text, />统计</);
     assert.match(response.text, />分享</);
@@ -106,7 +106,7 @@ test('admin sections share a Chinese navigation with the current page identified
   }
 });
 
-test('admin tables expose captions, column scopes, sorting state, and bounded scrolling', async () => {
+test('admin tables expose captions, column scopes, and sorting state', async () => {
   const pages = await adminRequest('/admin/pages?sort=created_at&order=desc');
   const audit = await adminRequest('/admin/audit');
   const apis = await adminRequest('/admin/apis');
@@ -129,7 +129,8 @@ test('statistics include text equivalents for every visual chart', async () => {
 
   assert.match(stats.text, /id="content-types-summary"/);
   assert.match(stats.text, /id="protection-summary"/);
-  assert.match(stats.text, /id="top-viewed-summary"/);
+  // “访问最多”的标题和次数本身就是文字，不再另写一份摘要。
+  assert.match(stats.text, /id="top-viewed-title"/);
   assert.match(stats.text, /id="recent-shares-summary"/);
   assert.match(stats.text, /最近 14 天/);
 });
@@ -140,38 +141,30 @@ test('homepage access control exposes an accessible switch, live state, and conf
     path.join(__dirname, '../public/js/admin-settings.js'),
     'utf8'
   );
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
 
   assert.match(stats.text, /id="homepage-access-toggle"[^>]+role="switch"/);
   assert.match(stats.text, /id="homepage-access-status"[^>]+role="status"[^>]+aria-live="polite"/);
-  assert.match(stats.text, /id="homepage-access-confirm"[^>]+role="alertdialog"[^>]+aria-modal="true"/);
+  assert.match(stats.text, /<ui-alert-dialog id="homepage-access-confirm"/);
   assert.match(stats.text, /id="homepage-access-confirm-status"[^>]+role="status"[^>]+aria-live="polite"/);
-  assert.match(stats.text, /src="\/js\/admin-settings\.js"/);
+  assert.match(stats.text, /src="\/js\/confirm-dialog\.js"[\s\S]+src="\/js\/admin-settings\.js"/);
   assert.match(settingsScript, /fetch\('\/admin\/settings\/homepage-access'/);
-  assert.match(settingsScript, /event\.key !== 'Tab'/);
-  assert.match(settingsScript, /event\.key === 'Escape'/);
-  assert.match(settingsScript, /lastFocusedElement\.focus\(\)/);
-  assert.match(settingsScript, /modal\.getAttribute\('aria-busy'\) === 'true'/);
+  assert.match(settingsScript, /onCancel: function \(\) \{ toggle\.checked = persisted; \}/);
   assert.match(settingsScript, /toggle\.disabled = true/);
-  assert.match(css, /\.admin-access-card\s*\{[^}]*grid-template-columns:/s);
-  assert.match(css, /\.admin-access-state\[data-state="public"\]/);
-  assert.match(css, /@media \(max-width: 768px\)[\s\S]*?\.admin-access-card\s*\{[^}]*grid-template-columns:\s*1fr/s);
 });
 
 test('detail tabs expose complete relationships and keyboard-ready state', async () => {
   const detail = await adminRequest('/admin/pages/admin-accessibility');
 
-  assert.match(detail.text, /class="admin-content-tabs" role="tablist" aria-label="内容视图"/);
+  assert.match(detail.text, /class="segmented" role="tablist" aria-label="内容视图"/);
   assert.match(detail.text, /id="tab-raw"[^>]+aria-controls="panel-raw"[^>]+tabindex="0"/);
   assert.match(detail.text, /id="tab-rendered"[^>]+aria-controls="panel-rendered"[^>]+tabindex="-1"/);
   assert.match(detail.text, /id="panel-raw"[^>]+aria-labelledby="tab-raw"/);
   assert.match(detail.text, /id="panel-rendered"[^>]+aria-labelledby="tab-rendered"/);
 });
 
-test('detail Favorite Share control exposes state, progress, and a 44px target', async () => {
+test('detail Favorite Share control exposes state and progress', async () => {
   const detail = await adminRequest('/admin/pages/admin-accessibility');
   const favoriteScript = fs.readFileSync(path.join(__dirname, '../public/js/admin-favorite.js'), 'utf8');
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
 
   assert.match(detail.text, /data-favorite-toggle[^>]+aria-pressed="false"[^>]+aria-busy="false"/);
   assert.match(detail.text, /aria-label="收藏分享 Accessible admin"/);
@@ -179,14 +172,12 @@ test('detail Favorite Share control exposes state, progress, and a 44px target',
   assert.match(favoriteScript, /control\.disabled = true/);
   assert.match(favoriteScript, /control\.setAttribute\('aria-busy', 'true'\)/);
   assert.match(favoriteScript, /if \(control\.getAttribute\('aria-busy'\) === 'true'\) return/);
-  assert.match(css, /\.admin-favorite-toggle\s*\{[^}]*min-width:\s*44px[^}]*min-height:\s*44px/s);
-  assert.match(css, /\.admin-favorite-toggle\[aria-pressed="true"\] \.admin-favorite-icon\s*\{[^}]*color:\s*var\(--primary\)/s);
 });
 
 test('list Favorite Share controls expose server state, focus semantics, and 44px targets', async () => {
   const list = await adminRequest('/admin/pages?search=Accessible%20admin');
   const favoriteScript = fs.readFileSync(path.join(__dirname, '../public/js/admin-favorite.js'), 'utf8');
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
+  const uiCss = fs.readFileSync(path.join(__dirname, '../public/css/ui.css'), 'utf8');
 
   assert.match(
     list.text,
@@ -195,37 +186,48 @@ test('list Favorite Share controls expose server state, focus semantics, and 44p
   assert.match(list.text, /class="far fa-star admin-favorite-icon"[^>]+aria-hidden="true"/);
   assert.match(list.text, /src="\/js\/admin-favorite\.js"/);
   assert.match(favoriteScript, /querySelectorAll\('\[data-favorite-toggle\]'\)/);
-  assert.match(css, /\.admin-list-favorite-toggle\s*\{[^}]*width:\s*44px[^}]*height:\s*44px/s);
-  assert.match(
-    css,
-    /:where\(a, button, input, textarea, select, \[tabindex\]\):focus-visible\s*\{[^}]*outline:\s*2px solid var\(--primary-light\)[^}]*outline-offset:\s*3px/s
-  );
+  assert.match(list.text, /class="icon-btn admin-favorite-toggle/);
+  assert.match(uiCss, /@media \(hover: none\) \{\s*\.icon-btn\s*\{[^}]*width: var\(--control-touch\)[^}]*height: var\(--control-touch\)/);
 });
 
-test('delete modal and tabs implement one accessible keyboard controller', () => {
+test('the delete dialog is the shared alert dialog and tabs support arrow keys', async () => {
+  const pages = await adminRequest('/admin/pages');
   const adminScript = fs.readFileSync(path.join(__dirname, '../public/js/admin.js'), 'utf8');
   const detailScript = fs.readFileSync(path.join(__dirname, '../public/js/admin-detail.js'), 'utf8');
 
-  assert.match(adminScript, /function openDeleteModal\(/);
-  assert.match(adminScript, /lastFocusedElement/);
-  assert.match(adminScript, /focusableElements/);
-  assert.match(adminScript, /event\.key === 'Tab'/);
-  assert.match(adminScript, /lastFocusedElement\.focus\(\)/);
-  assert.doesNotMatch(adminScript, /cloneNode/);
+  // 焦点圈定、Esc、焦点归位由 UI SDK 的 ui-alert-dialog 负责，页面脚本不再自己实现一套。
+  assert.match(pages.text, /<ui-alert-dialog id="delete-modal"/);
+  assert.match(pages.text, /<ui-alert-dialog-title>确认删除<\/ui-alert-dialog-title>/);
+  assert.match(pages.text, /<ui-alert-dialog-description>[\s\S]*?id="delete-modal-target"/);
+  assert.match(pages.text, /<script type="module" src="\/js\/vendor\/ui-sdk\.js[^"]*"/);
+  const dialogScript = fs.readFileSync(path.join(__dirname, '../public/js/confirm-dialog.js'), 'utf8');
+  assert.match(adminScript, /ConfirmDialog\.open\('delete-modal'/);
+  assert.match(dialogScript, /dialog\.api\.open\(\)/);
+  assert.doesNotMatch(adminScript, /event\.key === 'Tab'|cloneNode/);
+
   assert.match(detailScript, /ArrowRight/);
   assert.match(detailScript, /ArrowLeft/);
   assert.match(detailScript, /event\.key === 'Home'/);
   assert.match(detailScript, /event\.key === 'End'/);
 });
 
-test('busy deletion cannot be dismissed and exposes progress', () => {
-  const pages = fs.readFileSync(path.join(__dirname, '../views/admin-pages.ejs'), 'utf8');
-  const adminScript = fs.readFileSync(path.join(__dirname, '../public/js/admin.js'), 'utf8');
+test('busy deletion cannot be dismissed and exposes progress', async () => {
+  const pages = await adminRequest('/admin/pages');
+  const dialogScript = fs.readFileSync(path.join(__dirname, '../public/js/confirm-dialog.js'), 'utf8');
 
-  assert.match(pages, /id="delete-modal-status"[^>]+role="status"[^>]+aria-live="polite"/);
-  assert.match(adminScript, /function closeDeleteModal\(\) \{[\s\S]*?aria-busy'\) === 'true'[\s\S]*?return;/);
-  assert.match(adminScript, /cancelBtn\.disabled = true/);
-  assert.match(adminScript, /modalStatus\.textContent = '正在删除，请稍候…'/);
+  assert.match(pages.text, /id="delete-modal-status"[^>]+role="status"[^>]+aria-live="polite"/);
+  // `action` + waitUntil：请求没结束前，组件锁住两个按钮，也不响应 Esc 和遮罩点击。
+  assert.match(pages.text, /<ui-alert-dialog-close id="delete-modal-confirm" value="confirm" action>/);
+  assert.match(pages.text, /<ui-alert-dialog id="delete-modal" pending-announcement="正在删除，请稍候…"/);
+  assert.match(dialogScript, /confirm\.addEventListener\('action'[\s\S]*?event\.detail\.waitUntil\(/);
+  assert.match(dialogScript, /status\.textContent = dialog\.getAttribute\('pending-announcement'\)/);
+});
+
+test('no page falls back to native confirm or alert boxes', () => {
+  const dir = path.join(__dirname, '../public/js');
+  for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.js'))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(dir, file), 'utf8'), /\b(window\.)?(confirm|alert|prompt)\(/, file);
+  }
 });
 
 test('detail editor discards hidden invalid passwords and invalidates stale previews', () => {
@@ -246,17 +248,23 @@ test('time-bearing admin clients load the shared Beijing time policy first', asy
   assert.match(apis.text, /src="\/js\/admin-time\.js"[\s\S]+src="\/js\/admin-apis\.js"/);
 });
 
-test('global feedback, focus, targets, and responsive admin CSS are accessible', async () => {
+test('feedback goes through one toast, and admin tables stack on narrow screens', async () => {
   const pages = await adminRequest('/admin/pages');
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
+  const audit = await adminRequest('/admin/audit');
+  const toastScript = fs.readFileSync(path.join(__dirname, '../public/js/toast.js'), 'utf8');
+  const baseCss = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
+  const adminCss = fs.readFileSync(path.join(__dirname, '../public/css/admin.css'), 'utf8');
 
-  assert.match(pages.text, /id="error-toast"[^>]+role="alert"[^>]+aria-atomic="true"/);
-  assert.match(pages.text, /id="success-toast"[^>]+role="status"[^>]+aria-live="polite"/);
-  assert.match(css, /:focus-visible/);
-  assert.doesNotMatch(css, /\.admin-actions\s*\{[^}]*flex-wrap:\s*nowrap/s);
-  assert.match(css, /\.admin-actions\s*\{[^}]*flex-wrap:\s*wrap/s);
-  assert.match(css, /\.admin-table-wrap::?-webkit-scrollbar[\s\S]*?height:\s*8px/);
-  assert.match(css, /\.admin-delete-btn[\s\S]*?min-height:\s*44px/);
+  assert.match(pages.text, /src="\/js\/toast\.js"/);
+  assert.doesNotMatch(pages.text, /id="(error|success)-toast"/);
+  assert.match(toastScript, /setAttribute\('role', kind === 'error' \? 'alert' : 'status'\)/);
+  assert.match(toastScript, /setAttribute\('aria-atomic', 'true'\)/);
+  assert.match(baseCss, /:focus-visible\s*\{[^}]*outline: 2px solid var\(--ink\)/);
+  // 堆叠后靠 data-label 显示列名；显式 role 让读屏仍把它当表格。
+  assert.match(adminCss, /@media \(max-width: 860px\)[\s\S]*?\.admin-table tbody td::before\s*\{\s*content: attr\(data-label\)/);
+  assert.match(audit.text, /<table class="admin-table audit-table" role="table">/);
+  assert.doesNotMatch(audit.text, /<td(?![^>]*role="cell")[^>]*>/);
+  assert.doesNotMatch(audit.text, /<td(?![^>]*data-label="[^"]+")[^>]*>/);
 });
 
 test('trusted application pages do not execute third-party syntax highlighting', () => {
@@ -314,5 +322,5 @@ test('custom password inputs never silently truncate with maxlength', () => {
   assert.doesNotMatch(inputTagFor(detail, 'edit-password'), /maxlength/);
 
   // The homepage hint states the length rule up front, not only in errors.
-  assert.match(homepage, /id="custom-password-hint"[^>]*>4–12 位，仅可包含英文字母、数字及/);
+  assert.match(homepage, /id="custom-password-hint"[^>]*><%= t\('4–12 位，仅可包含英文字母、数字及/);
 });

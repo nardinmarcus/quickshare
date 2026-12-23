@@ -1,0 +1,388 @@
+/* =====================================================================
+   后台共用外壳：顶部导航、页面标题、分区、表格、翻页、空状态。
+   共用控件在 ui.css；每页特有的排布在 share-list / admin-stats /
+   admin-apis / admin-detail。断点：860px（导航换行、表格改为堆叠）、640px。
+   ===================================================================== */
+
+/* 导航固定在顶部，跳到某一块时留出它的高度 */
+html {
+  scroll-padding-top: 92px;
+}
+
+.admin-container {
+  width: 100%;
+  max-width: calc(var(--col-wide) + var(--space-10));
+  margin: 0 auto;
+  padding: 76px var(--space-5) var(--space-18);
+}
+
+[data-page="admin-pages"] .admin-container {
+  max-width: calc(var(--col-admin) + var(--space-10));
+}
+
+/* ----- 顶部导航 ----- */
+.admin-nav-wrap {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-dropdown);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  height: 76px;
+  padding: 0 var(--space-8);
+  background: var(--bg);
+}
+
+.admin-brand {
+  justify-self: start;
+  line-height: var(--control-touch);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.admin-nav a {
+  font-size: 14px;
+}
+
+.admin-nav-end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.admin-time-zone-note {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.admin-nav-end .cyber-btn {
+  min-height: var(--control-md);
+  padding: 0 var(--space-4) 0 var(--space-3);
+}
+
+/* ----- 标题 ----- */
+.admin-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-8) 0 var(--space-5);
+}
+
+.admin-title {
+  font-size: 32px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.admin-subtitle,
+.admin-muted {
+  color: var(--muted);
+}
+
+/* ----- 正文分区 ----- */
+.admin-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+
+.admin-body h2 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.admin-body h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.section-head {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.section-head > p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.panel .section-head {
+  margin: 0;
+}
+
+/* 后台信息更密，按钮小一档；触屏仍是 44 */
+.admin-container .cyber-btn {
+  min-height: var(--space-10);
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.action-row-end {
+  justify-content: flex-end;
+}
+
+.admin-inline-form {
+  display: inline-flex;
+}
+
+.admin-password-value {
+  color: var(--ink);
+  font: 500 13px/1.5 var(--font-mono);
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+
+/* ----- 表格 ----- */
+.admin-table {
+  width: calc(100% + var(--space-3) * 2);
+  margin: 0 calc(var(--space-3) * -1);
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin-table :is(th, td) {
+  padding: var(--space-3);
+  text-align: start;
+  vertical-align: top;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.admin-table th {
+  padding-block: var(--space-2);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.admin-table time {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.admin-table tbody td:first-child {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+
+.admin-table tbody td:last-child {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+
+@media (hover: hover) {
+  .admin-table tbody tr:hover {
+    background: var(--fill);
+  }
+
+  .admin-table tbody tr:hover .badge {
+    background: var(--fill-strong);
+  }
+}
+
+/* ----- 空状态与翻页 ----- */
+.admin-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-18) 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.admin-empty h2 {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.admin-empty .cyber-btn {
+  margin-top: var(--space-3);
+}
+
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ----- 审计日志 ----- */
+.audit-table td:nth-child(4) {
+  width: 100%;
+  white-space: normal;
+}
+
+.audit-table :is(a, code) {
+  font: 400 13px/24px var(--font-mono);
+}
+
+.audit-table code {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+@supports (corner-shape: superellipse(1.25)) {
+  .admin-table td {
+    corner-shape: var(--corner);
+  }
+}
+
+/* ----- 窄屏：导航换行；表格每行变成一张卡片，列名写在值前面 ----- */
+@media (max-width: 860px) {
+  html {
+    scroll-padding-top: 140px;
+  }
+
+  .admin-container {
+    padding-top: 124px;
+  }
+
+  .admin-nav-wrap {
+    grid-template: "brand end" auto "nav nav" auto / 1fr auto;
+    gap: var(--space-3) var(--space-4);
+    height: auto;
+    padding: var(--space-3) var(--space-5) var(--space-2);
+  }
+
+  .admin-brand { grid-area: brand; }
+  .admin-nav-end { grid-area: end; }
+
+  .admin-nav {
+    grid-area: nav;
+    display: flex;
+  }
+
+  .admin-heading {
+    margin-top: var(--space-5);
+  }
+
+  .admin-table {
+    width: 100%;
+    margin: 0;
+  }
+
+  .admin-table,
+  .admin-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  /* 列名改由每格的 data-label 显示，表头只留给读屏 */
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .admin-table tbody tr {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--panel-inset);
+    border-radius: var(--radius-block);
+    background: var(--fill);
+  }
+
+  .admin-table tbody td {
+    display: grid;
+    grid-template-columns: var(--space-18) minmax(0, 1fr);
+    gap: var(--space-3);
+    width: auto;
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table tbody td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .admin-table tbody td > * {
+    justify-self: start;
+  }
+
+  .admin-table tr:hover .badge,
+  .admin-table .badge {
+    background: var(--bg);
+  }
+
+  .admin-table tbody td.is-empty {
+    display: block;
+  }
+
+  .admin-table tbody td.is-empty::before {
+    content: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-container {
+    padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+  }
+
+  .admin-nav-wrap {
+    padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+  }
+
+  .admin-title {
+    font-size: 28px;
+  }
+
+  .admin-nav-end {
+    gap: var(--space-3);
+  }
+
+  .admin-time-zone-note {
+    font-size: 12px;
+    line-height: 16px;
+    text-align: end;
+    white-space: normal;
+  }
+}
+
+@media (hover: none) {
+  .admin-container .cyber-btn {
+    min-height: var(--control-touch);
+  }
+
+  /* 行内链接：点击区域加高，不撑开行距 */
+  .admin-table td a,
+  #public-url-link {
+    display: inline-block;
+    margin-block: calc(var(--space-3) * -1);
+    padding-block: var(--space-3);
+  }
+}
+
+@media (hover: none) and (max-width: 860px) {
+  .admin-container {
+    padding-top: 132px;
+  }
+}

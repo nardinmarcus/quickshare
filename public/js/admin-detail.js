@@ -35,7 +35,7 @@
   const conflictSaveMineBtn = document.getElementById('conflict-save-mine');
   const adminTime = window.AdminTime;
   const customPasswordPattern = /^[A-Za-z0-9!@#$%^&*()_+\-=.,?~]{4,12}$/;
-  const customPasswordError = '自定义密码必须为 4–12 位，仅可包含英文字母、数字及 !@#$%^&*()_+-=.,?~';
+  const customPasswordError = t('自定义密码必须为 4–12 位，仅可包含英文字母、数字及 !@#$%^&*()_+-=.,?~');
   let originalData = {};
   // The preserved candidate and remote snapshot of an unresolved content
   // conflict (T06). The candidate is never overwritten by remote data;
@@ -59,7 +59,7 @@
     copyPublicLinkBtn.addEventListener('click', async () => {
       const url = document.getElementById('public-url-link')?.href || '';
       const password = document.querySelector('#password-display .admin-password-value')?.textContent || '';
-      const text = password && url ? `链接: ${url}\n密码: ${password}` : url;
+      const text = password && url ? t('链接: {url}\n密码: {password}', { url, password }) : url;
       if (!text) return;
 
       let copied = false;
@@ -81,7 +81,7 @@
       if (copied) {
         if (!copyPublicLinkBtn.dataset.flashTimer) {
           const original = copyPublicLinkBtn.innerHTML;
-          copyPublicLinkBtn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> 已复制';
+          copyPublicLinkBtn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i>' + t('已复制');
           copyPublicLinkBtn.classList.add('is-copied');
           copyPublicLinkBtn.dataset.flashTimer = String(setTimeout(() => {
             copyPublicLinkBtn.innerHTML = original;
@@ -89,9 +89,9 @@
             delete copyPublicLinkBtn.dataset.flashTimer;
           }, 1600));
         }
-        if (window.Toast) window.Toast.success(password ? '链接和密码已复制' : '链接已复制');
+        if (window.Toast) window.Toast.success(password ? t('链接和密码已复制') : t('链接已复制'));
       } else if (window.Toast) {
-        window.Toast.error('自动复制失败，请长按或右键复制链接');
+        window.Toast.error(t('自动复制失败，请长按或右键复制链接'));
       }
     });
   }
@@ -104,8 +104,8 @@
 
   function updateProtectionHint(isProtected) {
     protectionHint.textContent = isProtected
-      ? '取消勾选将移除密码保护。'
-      : '勾选后将启用密码保护。';
+      ? t('取消勾选将移除密码保护。')
+      : t('勾选后将启用密码保护。');
   }
 
   function updatePasswordInputVisibility() {
@@ -115,7 +115,7 @@
   function resetPasswordVisibility() {
     passwordInput.type = 'password';
     togglePasswordBtn.innerHTML = '<i class="fas fa-eye" aria-hidden="true"></i>';
-    togglePasswordBtn.setAttribute('aria-label', '显示密码');
+    togglePasswordBtn.setAttribute('aria-label', t('显示密码'));
   }
 
   function resetRenderedPreview() {
@@ -145,7 +145,7 @@
     } else {
       const label = document.createElement('span');
       label.className = 'admin-muted';
-      label.textContent = '尚未建立基线版本';
+      label.textContent = t('尚未建立基线版本');
       revisionDisplay.append(label);
     }
   }
@@ -178,7 +178,6 @@
     editBtn.hidden = true;
     editForm.hidden = false;
     contentTextarea.removeAttribute('readonly');
-    contentTextarea.classList.add('admin-content-editable');
     updatePasswordInputVisibility();
     document.getElementById('edit-title').focus();
   }
@@ -187,7 +186,6 @@
     editBtn.hidden = false;
     editForm.hidden = true;
     contentTextarea.setAttribute('readonly', '');
-    contentTextarea.classList.remove('admin-content-editable');
     resetForm();
     editBtn.focus();
   }
@@ -210,13 +208,13 @@
     }
 
     if (data.isProtected) {
-      statusDisplay.innerHTML = '<span class="admin-status protected">密码保护</span>';
+      statusDisplay.innerHTML = '<span class="badge">' + t('密码保护') + '</span>';
       passwordDisplayRow.hidden = false;
       document.getElementById('password-display').innerHTML = data.password
         ? '<code class="admin-password-value">' + escapeHtml(data.password) + '</code>'
-        : '<span class="admin-muted">旧版分享无法查看密码</span>';
+        : '<span class="admin-muted">' + t('旧版分享无法查看密码') + '</span>';
     } else {
-      statusDisplay.innerHTML = '<span class="admin-status public">公开</span>';
+      statusDisplay.innerHTML = '<span class="badge">' + t('公开') + '</span>';
       passwordDisplayRow.hidden = true;
     }
 
@@ -229,7 +227,7 @@
     } else {
       expiresDisplayRow.hidden = true;
       document.getElementById('expires-display').innerHTML =
-        '<span class="admin-muted">永不过期</span>';
+        '<span class="admin-muted">' + t('永不过期') + '</span>';
     }
   }
 
@@ -391,7 +389,7 @@
 
   function showDiffTooLarge() {
     conflictDiff.textContent = '';
-    conflictDiffStatus.textContent = '差异过大，未完成比较。可分别查看远端最新版与我的稿件的完整正文。';
+    conflictDiffStatus.textContent = t('差异过大，未完成比较。可分别查看远端最新版与我的稿件的完整正文。');
   }
 
   function renderConflictDiff(parts) {
@@ -406,11 +404,11 @@
     );
 
     if (!hasChanges) {
-      conflictDiffStatus.textContent = '正文内容没有差异（差异仅在标题、简介或主题字段）。';
+      conflictDiffStatus.textContent = t('正文内容没有差异（差异仅在标题、简介或主题字段）。');
       return;
     }
 
-    conflictDiffStatus.textContent = '红色为远端最新版中的行，绿色为我的稿件中的行。';
+    conflictDiffStatus.textContent = t('红色为远端最新版中的行，绿色为我的稿件中的行。');
   }
 
   function runConflictDiff(before, after) {
@@ -418,7 +416,7 @@
     const seq = diffRenderSeq;
 
     conflictDiff.textContent = '';
-    conflictDiffStatus.textContent = '正在比较差异…';
+    conflictDiffStatus.textContent = t('正在比较差异…');
 
     if (!window.SourceDiff) {
       showDiffTooLarge();
@@ -456,19 +454,19 @@
     conflictMetaBody.textContent = '';
 
     const rows = [
-      ['标题', remote.title, candidate.title],
-      ['简介', remote.description, candidate.description]
+      [t('标题'), remote.title, candidate.title],
+      [t('简介'), remote.description, candidate.description]
     ];
 
     if (candidate.markdownTheme !== undefined || remote.markdownTheme != null) {
-      rows.push(['Markdown 主题', remote.markdownTheme, candidate.markdownTheme]);
+      rows.push([t('Markdown 主题'), remote.markdownTheme, candidate.markdownTheme]);
     }
 
     let visible = 0;
 
     rows.forEach(function ([label, remoteValue, candidateValue]) {
-      const remoteText = remoteValue == null || remoteValue === '' ? '（空）' : String(remoteValue);
-      const candidateText = candidateValue == null || candidateValue === '' ? '（空）' : String(candidateValue);
+      const remoteText = remoteValue == null || remoteValue === '' ? t('（空）') : String(remoteValue);
+      const candidateText = candidateValue == null || candidateValue === '' ? t('（空）') : String(candidateValue);
       const row = document.createElement('tr');
 
       if (remoteText !== candidateText) {
@@ -531,7 +529,7 @@
         // operation. The draft and the baseline are left untouched —
         // nothing was saved by this request.
         clearSaveIntent();
-        Toast.error('该保存操作标识已用于其他请求，操作标识已重置，请检查后重新保存');
+        Toast.error(t('该保存操作标识已用于其他请求，操作标识已重置，请检查后重新保存'));
         return;
       }
 
@@ -540,12 +538,12 @@
         // raw bytes); nothing in the form is overwritten with remote
         // data, and no new baseline is adopted silently.
         showContentConflict(data, candidate);
-        Toast.error('内容已被更新，你的稿件已保留，请查看差异');
+        Toast.error(t('内容已被更新，你的稿件已保留，请查看差异'));
         return;
       }
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || '保存内容失败');
+        throw new Error(data.error || t('保存内容失败'));
       }
 
       clearSaveIntent();
@@ -570,21 +568,21 @@
         };
         finishSuccessfulSave(
           replayedPage,
-          data.contentChanged ? '内容已保存（此前提交已生效）' : '内容没有变化（此前提交已生效）'
+          data.contentChanged ? t('内容已保存（此前提交已生效）') : t('内容没有变化（此前提交已生效）')
         );
         return;
       }
 
       finishSuccessfulSave(
         data.page,
-        data.contentChanged ? '内容已保存' : '内容没有变化'
+        data.contentChanged ? t('内容已保存') : t('内容没有变化')
       );
     } catch (error) {
       // A network failure leaves the outcome unknown: the intent (and
       // the draft) are kept, so an explicit retry of the same draft
       // replays the committed result instead of creating a second
       // version. Nothing is ever retried automatically.
-      Toast.error(error.message || '保存内容失败');
+      Toast.error(error.message || t('保存内容失败'));
     } finally {
       setSaving(false);
     }
@@ -607,9 +605,9 @@
     }
 
     if (expiresAtValue && (!Number.isFinite(expiresAt) || expiresAt < Date.now())) {
-      expiresHint.textContent = '过期时间不能早于当前时间';
+      expiresHint.textContent = t('过期时间不能早于当前时间');
       expiresHint.className = 'field-hint error';
-      Toast.error('请设置有效的过期时间');
+      Toast.error(t('请设置有效的过期时间'));
       expiresInput.focus();
       return;
     }
@@ -637,17 +635,17 @@
 
       if (response.status === 412 && data.accessRevision) {
         originalData = { ...originalData, accessRevision: data.accessRevision };
-        Toast.error('访问策略已被更新，已同步最新版本，请检查后重新保存');
+        Toast.error(t('访问策略已被更新，已同步最新版本，请检查后重新保存'));
         return;
       }
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || '保存访问设置失败');
+        throw new Error(data.error || t('保存访问设置失败'));
       }
 
-      finishSuccessfulSave(data.page, '访问设置已保存');
+      finishSuccessfulSave(data.page, t('访问设置已保存'));
     } catch (error) {
-      Toast.error(error.message || '保存访问设置失败');
+      Toast.error(error.message || t('保存访问设置失败'));
     } finally {
       setSaving(false);
     }
@@ -675,13 +673,13 @@
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-          throw new Error(data.error || '撤销访问失败');
+          throw new Error(data.error || t('撤销访问失败'));
         }
 
         originalData = { ...originalData, accessRevision: data.accessRevision };
-        Toast.success('已撤销所有已解锁访问，访客需要重新输入密码');
+        Toast.success(t('已撤销所有已解锁访问，访客需要重新输入密码'));
       } catch (error) {
-        Toast.error(error.message || '撤销访问失败');
+        Toast.error(error.message || t('撤销访问失败'));
       } finally {
         revokeAccessBtn.disabled = false;
       }
@@ -758,7 +756,7 @@
     }
 
     if (publishToggleLabel) {
-      publishToggleLabel.textContent = originalData.published ? '下架' : '重新发布';
+      publishToggleLabel.textContent = originalData.published ? t('下架') : t('重新发布');
     }
 
     if (publishToggleIcon) {
@@ -768,8 +766,8 @@
     if (publishedDisplay) {
       publishedDisplay.textContent = '';
       const badge = document.createElement('span');
-      badge.className = 'admin-status ' + (originalData.published ? 'public' : 'protected');
-      badge.textContent = originalData.published ? '已发布' : '已下架';
+      badge.className = 'badge';
+      badge.textContent = originalData.published ? t('已发布') : t('已下架');
       publishedDisplay.append(badge);
     }
   }
@@ -798,12 +796,12 @@
 
         if (response.status === 412 && data.accessRevision) {
           originalData = { ...originalData, accessRevision: data.accessRevision };
-          Toast.error('访问策略已被更新，已同步最新版本，请检查后重试');
+          Toast.error(t('访问策略已被更新，已同步最新版本，请检查后重试'));
           return;
         }
 
         if (!response.ok || !data.success) {
-          throw new Error(data.error || '更新发布状态失败');
+          throw new Error(data.error || t('更新发布状态失败'));
         }
 
         clearPublishIntent();
@@ -818,14 +816,14 @@
         resetRenderedPreview();
 
         if (data.unchanged) {
-          Toast.success('已是该状态，未做变更');
+          Toast.success(t('已是该状态，未做变更'));
         } else if (data.published) {
-          Toast.success('已重新发布，公开链接恢复访问；此前解锁的访客需要重新输入密码');
+          Toast.success(t('已重新发布，公开链接恢复访问；此前解锁的访客需要重新输入密码'));
         } else {
-          Toast.success('已下架，公开链接将返回 404；密码、有效期与历史版本保持不变');
+          Toast.success(t('已下架，公开链接将返回 404；密码、有效期与历史版本保持不变'));
         }
       } catch (error) {
-        Toast.error(error.message || '更新发布状态失败');
+        Toast.error(error.message || t('更新发布状态失败'));
       } finally {
         publishToggleBtn.disabled = false;
       }
@@ -864,7 +862,7 @@
       passwordHint.className = 'field-hint error';
       passwordInput.setAttribute('aria-invalid', 'true');
     } else {
-      passwordHint.textContent = '密码格式有效';
+      passwordHint.textContent = t('密码格式有效');
       passwordHint.className = 'field-hint valid';
       passwordInput.setAttribute('aria-invalid', 'false');
     }
@@ -876,7 +874,7 @@
       : null;
 
     if (expiresInput.value && (!Number.isFinite(expiresAt) || expiresAt < Date.now())) {
-      expiresHint.textContent = '过期时间不能早于当前时间';
+      expiresHint.textContent = t('过期时间不能早于当前时间');
       expiresHint.className = 'field-hint error';
     } else {
       expiresHint.textContent = '';
@@ -890,7 +888,7 @@
     togglePasswordBtn.innerHTML = isHidden
       ? '<i class="fas fa-eye-slash" aria-hidden="true"></i>'
       : '<i class="fas fa-eye" aria-hidden="true"></i>';
-    togglePasswordBtn.setAttribute('aria-label', isHidden ? '隐藏密码' : '显示密码');
+    togglePasswordBtn.setAttribute('aria-label', isHidden ? t('隐藏密码') : t('显示密码'));
   });
 
   if (conflictLoadRemoteBtn) {
@@ -920,7 +918,7 @@
       }
       updateRevisionDisplay();
       hideContentConflict();
-      Toast.success('已加载远端最新版，我的未保存稿已被替换');
+      Toast.success(t('已加载远端最新版，我的未保存稿已被替换'));
     });
   }
 
@@ -971,17 +969,15 @@
     }
   });
 
-  const tabs = Array.from(document.querySelectorAll('.admin-tab'));
+  const tabs = Array.from(document.querySelectorAll('#content-section [role="tab"]'));
 
   function activateTab(tab, shouldFocus) {
     tabs.forEach(function (item) {
       const selected = item === tab;
-      item.classList.toggle('active', selected);
       item.setAttribute('aria-selected', String(selected));
       item.setAttribute('tabindex', selected ? '0' : '-1');
 
       const panel = document.getElementById(item.getAttribute('aria-controls'));
-      panel.classList.toggle('active', selected);
       panel.hidden = !selected;
     });
 

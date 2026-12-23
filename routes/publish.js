@@ -171,7 +171,7 @@ function createPublishRouter({ pageRepository, auth, publicUrls, shareOps, parse
         });
       }
 
-      const prepared = await prepareSandboxContent(htmlContent, codeType, markdownTheme);
+      const prepared = await prepareSandboxContent(htmlContent, codeType, markdownTheme, res.locals.t);
 
       return res.json({
         success: true,
@@ -179,7 +179,8 @@ function createPublishRouter({ pageRepository, auth, publicUrls, shareOps, parse
         document: renderSandboxedDocument(prepared.renderedContent, prepared.contentType, {
           title: title ? String(title).trim() : null,
           description: description ? String(description).trim() : null,
-          socialImageUrl: socialImageUrl(req)
+          socialImageUrl: socialImageUrl(req),
+          t: res.locals.t
         })
       });
     } catch (error) {

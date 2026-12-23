@@ -1,39 +1,42 @@
 <%
   const selectedTheme = markdownThemeOptions.find(theme => theme.id === selectedThemeId)
     || markdownThemeOptions[0];
-  const samplerLabel = `${selectedTheme.label}主题样例`;
+  const samplerLabel = t('{name}主题样例', { name: t(selectedTheme.label) });
 %>
 <div
   id="<%= containerId %>"
-  class="<%= containerClass %> theme-sampler-settings"
+  class="<%= containerClass %> panel theme-sampler-settings"
   data-theme-sampler
   data-select-id="<%= selectId %>"
   role="region"
   aria-label="<%= samplerLabel %>"
 >
   <div class="theme-sampler-control">
-    <label for="<%= selectId %>">Markdown 主题</label>
-    <select
-      id="<%= selectId %>"
-      class="theme-select"
-      name="markdownTheme"
-      aria-controls="<%= selectId %>-sampler"
-    >
-      <% markdownThemeOptions.forEach((theme) => { %>
-        <option
-          value="<%= theme.id %>"
-          data-theme-label="<%= theme.label %>"
-          data-signature-href="<%= theme.signatureHref %>"
-          <%= theme.id === selectedTheme.id ? 'selected' : '' %>
-        ><%= theme.label %></option>
-      <% }); %>
-    </select>
-    <span class="field-hint">固定内容只用于比较视觉风格</span>
+    <label for="<%= selectId %>"><%= t('Markdown 主题') %></label>
+    <span class="select">
+      <select
+        id="<%= selectId %>"
+        class="theme-select"
+        name="markdownTheme"
+        aria-controls="<%= selectId %>-sampler"
+      >
+        <% markdownThemeOptions.forEach((theme) => { %>
+          <option
+            value="<%= theme.id %>"
+            data-theme-label="<%= t(theme.label) %>"
+            data-signature-href="<%= theme.signatureHref %>"
+            <%= theme.id === selectedTheme.id ? 'selected' : '' %>
+          ><%= t(theme.label) %></option>
+        <% }); %>
+      </select>
+      <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </span>
+    <span class="field-hint"><%= t('固定内容只用于比较视觉风格') %></span>
   </div>
 
   <div class="theme-sampler-preview">
-    <p class="theme-sampler-heading">主题样例</p>
-    <p class="theme-sampler-status" data-theme-sampler-status role="status">样例暂不可用</p>
+    <p class="theme-sampler-heading"><%= t('主题样例') %></p>
+    <p class="theme-sampler-status" data-theme-sampler-status role="status"><%= t('样例暂不可用') %></p>
     <iframe
       id="<%= selectId %>-sampler"
       class="theme-sampler-frame"
@@ -48,15 +51,15 @@
     <template data-theme-sampler-template>
       <article class="markdown-body theme-sampler-body">
         <header class="theme-sampler-intro">
-          <h1 data-sample-role="heading">创作样例</h1>
-          <p data-sample-role="body">用同一段固定内容，快速比较主题的<a data-sample-role="link">阅读气质</a>。</p>
+          <h1 data-sample-role="heading"><%= t('创作样例') %></h1>
+          <p data-sample-role="body"><%- t('用同一段固定内容，快速比较主题的<a data-sample-role="link">阅读气质</a>。') %></p>
         </header>
 
-        <blockquote data-sample-role="quotation">让重要说明在长文中容易辨认。</blockquote>
+        <blockquote data-sample-role="quotation"><%= t('让重要说明在长文中容易辨认。') %></blockquote>
         <pre data-sample-role="fenced-code"><code>const ready = true;</code></pre>
         <table data-sample-role="table">
-          <thead><tr><th>主题</th><th>状态</th></tr></thead>
-          <tbody><tr><td>当前预设</td><td>可读</td></tr></tbody>
+          <thead><tr><th><%= t('主题') %></th><th><%= t('状态') %></th></tr></thead>
+          <tbody><tr><td><%= t('当前预设') %></td><td><%= t('可读') %></td></tr></tbody>
         </table>
       </article>
     </template>

@@ -1,346 +1,340 @@
 <%- include('partials/header', { title, page, csrfToken }) %>
 
 <div class="admin-container">
-  <header class="admin-header">
-    <div>
+  <header>
+    <div class="admin-heading">
       <h1 class="admin-title" id="page-title-display"><%= sharedPage.title || sharedPage.id %></h1>
       <p class="admin-subtitle"><%= sharedPage.id %></p>
     </div>
     <%- include('partials/admin-nav', { current: 'pages' }) %>
   </header>
 
-  <div class="admin-detail-actions">
-    <button
-      type="button"
-      class="cyber-btn cyber-btn-secondary admin-favorite-toggle"
-      data-favorite-toggle
-      data-page-id="<%= sharedPage.id %>"
-      data-page-title="<%= sharedPage.title || sharedPage.id %>"
-      data-is-favorite="<%= sharedPage.isFavorite ? 'true' : 'false' %>"
-      aria-pressed="<%= sharedPage.isFavorite ? 'true' : 'false' %>"
-      aria-busy="false"
-      aria-label="<%= sharedPage.isFavorite ? `取消收藏 ${sharedPage.title || sharedPage.id}` : `收藏分享 ${sharedPage.title || sharedPage.id}` %>"
-    >
-      <i class="<%= sharedPage.isFavorite ? 'fas' : 'far' %> fa-star admin-favorite-icon" aria-hidden="true"></i>
-      <span class="admin-favorite-label"><%= sharedPage.isFavorite ? '取消收藏' : '收藏' %></span>
-    </button>
-    <button type="button" class="cyber-btn cyber-btn-secondary" id="edit-toggle-btn">
-      <i class="fas fa-pen" aria-hidden="true"></i>
-      <span>编辑</span>
-    </button>
-    <% if (sharedPage.isProtected) { %>
-    <button type="button" class="cyber-btn cyber-btn-secondary" id="revoke-access-btn">
-      <i class="fas fa-ban" aria-hidden="true"></i>
-      <span>撤销已解锁访问</span>
-    </button>
-    <% } %>
-    <button type="button" class="cyber-btn cyber-btn-secondary" id="publish-toggle-btn" aria-pressed="<%= sharedPage.published ? 'true' : 'false' %>">
-      <i class="fas <%= sharedPage.published ? 'fa-eye-slash' : 'fa-eye' %>" aria-hidden="true" id="publish-toggle-icon"></i>
-      <span id="publish-toggle-label"><%= sharedPage.published ? '下架' : '重新发布' %></span>
-    </button>
-    <form method="post" action="/admin/pages/<%= encodeURIComponent(sharedPage.id) %>/clone" class="admin-inline-form">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <button type="submit" class="cyber-btn cyber-btn-secondary">
-        <i class="fas fa-copy" aria-hidden="true"></i>
-        <span>克隆</span>
+  <div class="admin-body">
+    <div class="action-row">
+      <button
+        type="button"
+        class="cyber-btn cyber-btn-secondary admin-favorite-toggle"
+        data-favorite-toggle
+        data-page-id="<%= sharedPage.id %>"
+        data-page-title="<%= sharedPage.title || sharedPage.id %>"
+        data-is-favorite="<%= sharedPage.isFavorite ? 'true' : 'false' %>"
+        aria-pressed="<%= sharedPage.isFavorite ? 'true' : 'false' %>"
+        aria-busy="false"
+        aria-label="<%= t(sharedPage.isFavorite ? '取消收藏 {name}' : '收藏分享 {name}', { name: sharedPage.title || sharedPage.id }) %>"
+      >
+        <i class="<%= sharedPage.isFavorite ? 'fas' : 'far' %> fa-star admin-favorite-icon" aria-hidden="true"></i>
+        <span class="admin-favorite-label"><%= sharedPage.isFavorite ? t('取消收藏') : t('收藏') %></span>
       </button>
-    </form>
-    <a class="cyber-btn cyber-btn-secondary admin-home-link" href="/admin/pages">
-      <i class="fas fa-arrow-left" aria-hidden="true"></i>
-      <span>返回列表</span>
-    </a>
-  </div>
-
-  <section class="card admin-card">
-    <dl class="admin-detail-grid">
-      <div>
-        <dt>公开链接</dt>
-        <dd>
-          <a id="public-url-link" href="<%= publicUrl %>" target="_blank" rel="noopener noreferrer"><%= publicUrl %></a>
-          <button type="button" class="result-text-button admin-copy-link-btn" id="copy-public-link-btn">
-            <i class="fas fa-copy" aria-hidden="true"></i> 复制链接<% if (sharedPage.password) { %>和密码<% } %>
-          </button>
-        </dd>
-      </div>
-      <div>
-        <dt>类型</dt>
-        <dd><span class="admin-pill"><%= sharedPage.codeType || 'html' %></span></dd>
-      </div>
-      <div>
-        <dt>创建时间</dt>
-        <dd><time datetime="<%= new Date(Number(sharedPage.createdAt)).toISOString() %>"><%= formatManagementDateTime(sharedPage.createdAt) %></time></dd>
-      </div>
-      <div>
-        <dt>内容版本</dt>
-        <dd id="content-revision-display">
-          <% if (sharedPage.currentRevision) { %>
-            <span>Revision <%= sharedPage.currentRevision %></span>
-            <code class="admin-etag-value"><%= sharedPage.contentEtag %></code>
-          <% } else { %>
-            <span class="admin-muted">尚未建立基线版本</span>
-          <% } %>
-        </dd>
-      </div>
-      <div>
-        <dt>发布状态</dt>
-        <dd id="published-display">
-          <% if (sharedPage.published) { %>
-            <span class="admin-status public">已发布</span>
-          <% } else { %>
-            <span class="admin-status protected">已下架</span>
-          <% } %>
-        </dd>
-      </div>
-      <div>
-        <dt>状态</dt>
-        <dd id="status-display">
-          <% if (sharedPage.isProtected) { %>
-            <span class="admin-status protected">密码保护</span>
-          <% } else { %>
-            <span class="admin-status public">公开</span>
-          <% } %>
-        </dd>
-      </div>
-      <div id="password-display-row" <%= !sharedPage.isProtected ? 'hidden' : '' %>>
-        <dt>密码</dt>
-        <dd id="password-display">
-          <% if (sharedPage.password) { %>
-            <code class="admin-password-value"><%= sharedPage.password %></code>
-          <% } else { %>
-            <span class="admin-muted">旧版分享无法查看密码</span>
-          <% } %>
-        </dd>
-      </div>
-      <div id="expires-display-row" <%= !sharedPage.expiresAt ? 'hidden' : '' %>>
-        <dt>过期时间</dt>
-        <dd id="expires-display">
-          <% if (sharedPage.expiresAt) { %>
-            <time datetime="<%= new Date(Number(sharedPage.expiresAt)).toISOString() %>"><%= formatManagementDateTime(sharedPage.expiresAt) %></time>
-          <% } else { %>
-            <span class="admin-muted">永不过期</span>
-          <% } %>
-        </dd>
-      </div>
-      <div class="admin-detail-wide" id="description-display-row" <%= !sharedPage.description ? 'hidden' : '' %>>
-        <dt>描述</dt>
-        <dd id="description-display"><%= sharedPage.description || '' %></dd>
-      </div>
-    </dl>
-
-    <form id="edit-form" class="admin-edit-form" aria-busy="false" hidden>
-      <fieldset class="admin-edit-group" id="content-fields">
-        <legend>内容</legend>
-        <div class="admin-edit-grid">
-        <div class="admin-edit-field">
-          <label for="edit-title">标题</label>
-          <input type="text" id="edit-title" name="title" value="<%= sharedPage.title || '' %>" maxlength="200">
-        </div>
-        <div class="admin-edit-field">
-          <label for="edit-description">描述</label>
-          <textarea id="edit-description" name="description" rows="2" maxlength="500"><%= sharedPage.description || '' %></textarea>
-        </div>
-        <% if (sharedPage.codeType === 'markdown') { %>
-          <%- include('partials/theme-sampler', {
-            containerId: 'theme-field',
-            containerClass: 'admin-edit-field',
-            selectId: 'edit-theme',
-            selectedThemeId: sharedPage.markdownTheme,
-            markdownThemeOptions
-          }) %>
-        <% } %>
-        </div>
-        <p class="admin-edit-hint">正文在下方“原始内容”中编辑；内容保存以当前内容版本为前置条件，版本冲突时你的稿件会被保留并展示差异。</p>
-        <div class="admin-edit-actions">
-          <button type="submit" class="cyber-btn" id="edit-save-content" data-save-family="content">保存内容</button>
-        </div>
-      </fieldset>
-      <fieldset class="admin-edit-group" id="access-fields">
-        <legend>访问设置</legend>
-        <div class="admin-edit-grid">
-        <div class="admin-edit-field">
-          <label for="edit-expires">过期时间（北京时间）</label>
-          <input
-            type="datetime-local"
-            id="edit-expires"
-            name="expiresAt"
-            step="0.001"
-            value="<%= sharedPage.expiresAt ? toManagementDateTimeLocal(sharedPage.expiresAt) : '' %>"
-          >
-          <button type="button" class="admin-clear-btn" id="clear-expires">清除</button>
-          <span id="edit-expires-hint" class="field-hint" aria-live="polite"></span>
-        </div>
-        <div class="admin-edit-field">
-          <label class="admin-toggle-label">
-            <input type="checkbox" id="edit-protected" name="isProtected" <%= sharedPage.isProtected ? 'checked' : '' %>>
-            <span class="admin-toggle-slider"></span>
-            <span class="admin-toggle-text">密码保护</span>
-          </label>
-          <div class="admin-password-input-wrap" id="password-input-wrap" <%= !sharedPage.isProtected ? 'hidden' : '' %>>
-            <label for="edit-password">自定义密码</label>
-            <div class="admin-password-input-group">
-              <input
-                type="password"
-                id="edit-password"
-                name="password"
-                placeholder="留空则保持当前密码或自动生成"
-                minlength="4"
-                autocomplete="new-password"
-                aria-describedby="edit-password-hint password-input-description"
-                aria-invalid="false"
-              >
-              <button type="button" class="admin-toggle-password-btn" id="toggle-password-visibility" aria-label="显示密码">
-                <i class="fas fa-eye" aria-hidden="true"></i>
-              </button>
-            </div>
-            <span id="edit-password-hint" class="field-hint" aria-live="polite"></span>
-            <p class="admin-edit-hint" id="password-input-description">留空时：已有保护保持当前密码，新开启保护自动生成 6 位数字密码。</p>
-          </div>
-          <p class="admin-edit-hint" id="protection-hint" aria-live="polite">
-            <% if (sharedPage.isProtected) { %>
-              取消勾选将移除密码保护。
-            <% } else { %>
-              勾选后将启用密码保护。
-            <% } %>
-          </p>
-        </div>
-        </div>
-        <div class="admin-edit-actions">
-          <button type="submit" class="cyber-btn" id="edit-save-access" data-save-family="access">保存访问设置</button>
-        </div>
-      </fieldset>
-      <div class="admin-edit-actions">
-        <button type="button" class="cyber-btn cyber-btn-secondary" id="edit-cancel">取消</button>
-      </div>
-    </form>
-  </section>
-
-  <section class="card admin-card admin-conflict" id="content-conflict" hidden>
-    <h2 class="admin-conflict-title">内容版本冲突</h2>
-    <p id="conflict-message" role="alert">远端内容已经更新，你的稿件没有被覆盖。下面是远端最新版与你的稿件之间的差异，请决定如何处理。</p>
-    <table class="admin-conflict-meta" id="conflict-meta" hidden>
-      <thead>
-        <tr><th scope="col">字段</th><th scope="col">远端最新版</th><th scope="col">我的稿件</th></tr>
-      </thead>
-      <tbody id="conflict-meta-body"></tbody>
-    </table>
-    <p id="conflict-diff-status" aria-live="polite"></p>
-    <div class="admin-conflict-diff" id="conflict-diff" aria-label="正文行级差异"></div>
-    <details class="admin-conflict-full">
-      <summary>查看远端最新版完整正文</summary>
-      <pre id="conflict-remote-full"></pre>
-    </details>
-    <details class="admin-conflict-full">
-      <summary>查看我的稿件完整正文</summary>
-      <pre id="conflict-candidate-full"></pre>
-    </details>
-    <div class="admin-edit-actions">
-      <button type="button" class="cyber-btn cyber-btn-secondary" id="conflict-load-remote">放弃我的稿件，加载远端最新版</button>
-      <button type="button" class="cyber-btn" id="conflict-save-mine">以我的版本保存</button>
-    </div>
-  </section>
-
-  <section class="card admin-card" id="history-section">
-    <h2 class="admin-section-title">历史版本</h2>
-    <p class="admin-history-note">查看、比较或恢复某个旧版本；恢复只改内容，不动密码与有效期。</p>
-    <details class="admin-history-details">
-      <summary>历史版本能做什么</summary>
-      <p class="admin-history-note">可查看单个版本的源码与预览、比较任意两个版本，并将某个版本恢复为新的当前版本。恢复只改内容，不改变密码、有效期等访问策略。所有者还可以永久清除某个非当前版本：清除后该版本只保留不含内容的墓碑记录，且不可恢复。</p>
-    </details>
-    <p id="history-status" aria-live="polite">正在加载历史…</p>
-    <button type="button" class="cyber-btn cyber-btn-secondary" id="history-retry" hidden>重试</button>
-    <div id="history-list"></div>
-    <div class="admin-history-pager" id="history-pager" hidden>
-      <button type="button" class="cyber-btn cyber-btn-secondary" id="history-prev">上一页</button>
-      <span id="history-page-info"></span>
-      <button type="button" class="cyber-btn cyber-btn-secondary" id="history-next">下一页</button>
-    </div>
-    <div class="admin-history-compare-bar" id="history-compare-bar" hidden>
-      <span id="history-compare-selection"></span>
-      <button type="button" class="cyber-btn" id="history-compare-run">比较所选版本</button>
-      <button type="button" class="cyber-btn cyber-btn-secondary" id="history-compare-clear">清除选择</button>
-    </div>
-    <div id="history-compare-result" hidden>
-      <h3 class="admin-history-subtitle">版本比较 <span id="history-compare-title"></span></h3>
-      <table class="admin-conflict-meta" id="history-compare-meta" hidden>
-        <thead>
-          <tr><th scope="col">字段</th><th scope="col">旧版</th><th scope="col">新版</th></tr>
-        </thead>
-        <tbody id="history-compare-meta-body"></tbody>
-      </table>
-      <p id="history-compare-status" aria-live="polite"></p>
-      <div class="admin-conflict-diff" id="history-compare-diff" aria-label="正文行级差异"></div>
-      <details class="admin-conflict-full">
-        <summary>查看旧版完整正文</summary>
-        <pre id="history-compare-before-full"></pre>
-      </details>
-      <details class="admin-conflict-full">
-        <summary>查看新版完整正文</summary>
-        <pre id="history-compare-after-full"></pre>
-      </details>
-    </div>
-    <div id="history-source" hidden>
-      <h3 class="admin-history-subtitle">版本源码 <span id="history-source-title"></span></h3>
-      <p id="history-source-status" aria-live="polite"></p>
-      <pre class="admin-history-source-body" id="history-source-body"></pre>
-      <div class="admin-edit-actions">
-        <button type="button" class="cyber-btn cyber-btn-secondary" id="history-source-close">关闭</button>
-      </div>
-    </div>
-    <div id="history-preview" hidden>
-      <h3 class="admin-history-subtitle">版本预览 <span id="history-preview-title"></span></h3>
-      <iframe id="history-preview-frame" class="admin-rendered-preview" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-scripts" title="历史版本预览"></iframe>
-      <div class="admin-edit-actions">
-        <button type="button" class="cyber-btn cyber-btn-secondary" id="history-preview-close">关闭预览</button>
-      </div>
-    </div>
-    <div id="history-restore" hidden>
-      <h3 class="admin-history-subtitle">恢复版本 <span id="history-restore-title"></span></h3>
-      <p id="history-restore-status" aria-live="polite"></p>
-      <p class="admin-history-note">恢复会将所选版本的内容写入为新的当前 Revision，并记录恢复来源；若所选版本与当前内容相同，则不会产生新版本。当前密码、有效期、发布状态、收藏与浏览量不会改变。</p>
-      <div class="admin-edit-actions">
-        <button type="button" class="cyber-btn" id="history-restore-confirm">确认恢复</button>
-        <button type="button" class="cyber-btn cyber-btn-secondary" id="history-restore-cancel">取消</button>
-      </div>
-    </div>
-    <div id="history-purge" hidden>
-      <h3 class="admin-history-subtitle">永久清除版本 <span id="history-purge-title"></span></h3>
-      <p id="history-purge-status" aria-live="polite"></p>
-      <p class="admin-history-note">清除将永久移除该版本保存在线上的正文、标题、简介与主题快照，只保留不含内容的墓碑记录（版本号、时间与来源），且不可恢复。清除只针对该版本：其他版本中相同的内容片段、离线备份以及接收者已经下载的副本不在清除范围内。</p>
-      <label class="admin-purge-confirm-label" for="history-purge-confirm-input">输入版本号 <span id="history-purge-target"></span> 以确认清除</label>
-      <input type="text" id="history-purge-confirm-input" inputmode="numeric" autocomplete="off" placeholder="输入要清除的版本号">
-      <div class="admin-edit-actions">
-        <button type="button" class="cyber-btn" id="history-purge-confirm" disabled>确认清除</button>
-        <button type="button" class="cyber-btn cyber-btn-secondary" id="history-purge-cancel">取消</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="card admin-card" id="content-section">
-    <div class="admin-content-header">
-      <div class="admin-content-tabs" role="tablist" aria-label="内容视图">
-        <button type="button" class="admin-tab active" id="tab-raw" role="tab" aria-controls="panel-raw" aria-selected="true" tabindex="0" data-tab="raw">
-          <i class="fas fa-code" aria-hidden="true"></i>
-          <span>原始内容</span>
+      <button type="button" class="cyber-btn cyber-btn-secondary" id="edit-toggle-btn">
+        <i class="fas fa-pen" aria-hidden="true"></i>
+        <span><%= t('编辑') %></span>
+      </button>
+      <% if (sharedPage.isProtected) { %>
+      <button type="button" class="cyber-btn cyber-btn-secondary" id="revoke-access-btn">
+        <i class="fas fa-ban" aria-hidden="true"></i>
+        <span><%= t('撤销已解锁访问') %></span>
+      </button>
+      <% } %>
+      <button type="button" class="cyber-btn cyber-btn-secondary" id="publish-toggle-btn" aria-pressed="<%= sharedPage.published ? 'true' : 'false' %>">
+        <i class="fas <%= sharedPage.published ? 'fa-eye-slash' : 'fa-eye' %>" aria-hidden="true" id="publish-toggle-icon"></i>
+        <span id="publish-toggle-label"><%= sharedPage.published ? t('下架') : t('重新发布') %></span>
+      </button>
+      <form method="post" action="/admin/pages/<%= encodeURIComponent(sharedPage.id) %>/clone" class="admin-inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="cyber-btn cyber-btn-secondary">
+          <i class="fas fa-copy" aria-hidden="true"></i>
+          <span><%= t('克隆') %></span>
         </button>
-        <button type="button" class="admin-tab" id="tab-rendered" role="tab" aria-controls="panel-rendered" aria-selected="false" tabindex="-1" data-tab="rendered">
-          <i class="fas fa-eye" aria-hidden="true"></i>
-          <span>预览</span>
-        </button>
-      </div>
-      <a class="admin-icon-link" href="<%= publicUrl %>" target="_blank" rel="noopener noreferrer" aria-label="打开公开页面">
-        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+      </form>
+      <a class="cyber-btn cyber-btn-secondary" href="/admin/pages">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <span><%= t('返回列表') %></span>
       </a>
     </div>
 
-    <div class="admin-tab-content">
-      <div class="admin-tab-panel active" id="panel-raw" role="tabpanel" aria-labelledby="tab-raw" data-panel="raw">
-        <textarea class="admin-content-viewer" id="content-textarea" readonly aria-label="原始内容"><%= sharedPage.htmlContent %></textarea>
+      <dl class="detail-grid">
+        <div class="detail-wide">
+          <dt><%= t('公开链接') %></dt>
+          <dd class="detail-link">
+            <a id="public-url-link" href="<%= publicUrl %>" target="_blank" rel="noopener noreferrer"><%= publicUrl %></a>
+            <button type="button" class="link-btn" id="copy-public-link-btn">
+              <i class="fas fa-copy" aria-hidden="true"></i><%= sharedPage.password ? t('复制链接和密码') : t('复制链接') %>
+            </button>
+          </dd>
+        </div>
+        <div>
+          <dt><%= t('类型') %></dt>
+          <dd><span class="badge"><%= sharedPage.codeType || 'html' %></span></dd>
+        </div>
+        <div>
+          <dt><%= t('创建时间') %></dt>
+          <dd><time datetime="<%= new Date(Number(sharedPage.createdAt)).toISOString() %>"><%= formatManagementDateTime(sharedPage.createdAt) %></time></dd>
+        </div>
+        <div>
+          <dt><%= t('内容版本') %></dt>
+          <dd id="content-revision-display">
+            <% if (sharedPage.currentRevision) { %>
+              <span>Revision <%= sharedPage.currentRevision %></span>
+              <code class="admin-etag-value"><%= sharedPage.contentEtag %></code>
+            <% } else { %>
+              <span class="admin-muted"><%= t('尚未建立基线版本') %></span>
+            <% } %>
+          </dd>
+        </div>
+        <div>
+          <dt><%= t('发布状态') %></dt>
+          <dd id="published-display">
+            <% if (sharedPage.published) { %>
+              <span class="badge"><%= t('已发布') %></span>
+            <% } else { %>
+              <span class="badge"><%= t('已下架') %></span>
+            <% } %>
+          </dd>
+        </div>
+        <div>
+          <dt><%= t('状态') %></dt>
+          <dd id="status-display">
+            <% if (sharedPage.isProtected) { %>
+              <span class="badge"><%= t('密码保护') %></span>
+            <% } else { %>
+              <span class="badge"><%= t('公开') %></span>
+            <% } %>
+          </dd>
+        </div>
+        <div id="password-display-row" <%= !sharedPage.isProtected ? 'hidden' : '' %>>
+          <dt><%= t('密码') %></dt>
+          <dd id="password-display">
+            <% if (sharedPage.password) { %>
+              <code class="admin-password-value"><%= sharedPage.password %></code>
+            <% } else { %>
+              <span class="admin-muted"><%= t('旧版分享无法查看密码') %></span>
+            <% } %>
+          </dd>
+        </div>
+        <div id="expires-display-row" <%= !sharedPage.expiresAt ? 'hidden' : '' %>>
+          <dt><%= t('过期时间') %></dt>
+          <dd id="expires-display">
+            <% if (sharedPage.expiresAt) { %>
+              <time datetime="<%= new Date(Number(sharedPage.expiresAt)).toISOString() %>"><%= formatManagementDateTime(sharedPage.expiresAt) %></time>
+            <% } else { %>
+              <span class="admin-muted"><%= t('永不过期') %></span>
+            <% } %>
+          </dd>
+        </div>
+        <div class="detail-wide" id="description-display-row" <%= !sharedPage.description ? 'hidden' : '' %>>
+          <dt><%= t('描述') %></dt>
+          <dd id="description-display"><%= sharedPage.description || '' %></dd>
+        </div>
+      </dl>
+
+      <form id="edit-form" class="edit-form reveal" data-unsaved="fields" aria-busy="false" hidden>
+        <div class="panel" role="group" aria-labelledby="content-fields-title">
+          <h2 id="content-fields-title"><%= t('内容') %></h2>
+          <div class="edit-grid">
+            <div class="field">
+              <label for="edit-title"><%= t('标题') %></label>
+              <input type="text" id="edit-title" name="title" value="<%= sharedPage.title || '' %>" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="edit-description"><%= t('描述') %></label>
+              <textarea id="edit-description" name="description" rows="2" maxlength="500"><%= sharedPage.description || '' %></textarea>
+            </div>
+            <% if (sharedPage.codeType === 'markdown') { %>
+              <%- include('partials/theme-sampler', {
+                containerId: 'theme-field',
+                containerClass: 'edit-theme',
+                selectId: 'edit-theme',
+                selectedThemeId: sharedPage.markdownTheme,
+                markdownThemeOptions
+              }) %>
+            <% } %>
+          </div>
+          <p class="field-hint"><%= t('正文在下方“原始内容”中编辑；内容保存以当前内容版本为前置条件，版本冲突时你的稿件会被保留并展示差异。') %></p>
+          <div class="action-row action-row-end">
+            <button type="submit" class="cyber-btn" id="edit-save-content" data-save-family="content"><%= t('保存内容') %></button>
+          </div>
+        </div>
+        <div class="panel" role="group" aria-labelledby="access-fields-title">
+          <h2 id="access-fields-title"><%= t('访问设置') %></h2>
+          <div class="edit-grid">
+            <div class="field">
+              <label for="edit-expires"><%= t('过期时间（北京时间）') %></label>
+              <div class="input-row">
+                <input
+                  type="datetime-local"
+                  id="edit-expires"
+                  name="expiresAt"
+                  step="0.001"
+                  value="<%= sharedPage.expiresAt ? toManagementDateTimeLocal(sharedPage.expiresAt) : '' %>"
+                >
+                <button type="button" class="text-control" id="clear-expires"><%= t('清除') %></button>
+              </div>
+              <span id="edit-expires-hint" class="field-hint" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label class="switch">
+                <input type="checkbox" role="switch" id="edit-protected" name="isProtected" <%= sharedPage.isProtected ? 'checked' : '' %>>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span><%= t('密码保护') %></span>
+              </label>
+              <p class="field-hint" id="protection-hint" aria-live="polite"><%= sharedPage.isProtected ? t('取消勾选将移除密码保护。') : t('勾选后将启用密码保护。') %></p>
+            </div>
+            <div class="field detail-wide" id="password-input-wrap" <%= !sharedPage.isProtected ? 'hidden' : '' %>>
+              <label for="edit-password"><%= t('自定义密码') %></label>
+              <div class="input-row">
+                <input
+                  type="password"
+                  id="edit-password"
+                  name="password"
+                  placeholder="<%= t('留空则保持当前密码或自动生成') %>"
+                  minlength="4"
+                  autocomplete="new-password"
+                  aria-describedby="edit-password-hint password-input-description"
+                  aria-invalid="false"
+                >
+                <button type="button" class="icon-btn" id="toggle-password-visibility" aria-label="<%= t('显示密码') %>">
+                  <i class="fas fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+              <span id="edit-password-hint" class="field-hint" aria-live="polite"></span>
+              <p class="field-hint" id="password-input-description"><%= t('留空时：已有保护保持当前密码，新开启保护自动生成 6 位数字密码。') %></p>
+            </div>
+          </div>
+          <div class="action-row action-row-end">
+            <button type="submit" class="cyber-btn" id="edit-save-access" data-save-family="access"><%= t('保存访问设置') %></button>
+          </div>
+        </div>
+        <div class="action-row action-row-end">
+          <button type="button" class="cyber-btn cyber-btn-secondary" id="edit-cancel"><%= t('取消') %></button>
+        </div>
+      </form>
+
+    <section class="panel reveal" id="content-conflict" hidden>
+      <h2><%= t('内容版本冲突') %></h2>
+      <p id="conflict-message" role="alert"><%= t('远端内容已经更新，你的稿件没有被覆盖。下面是远端最新版与你的稿件之间的差异，请决定如何处理。') %></p>
+      <table class="diff-meta" id="conflict-meta" hidden>
+        <thead>
+          <tr><th scope="col"><%= t('字段') %></th><th scope="col"><%= t('远端最新版') %></th><th scope="col"><%= t('我的稿件') %></th></tr>
+        </thead>
+        <tbody id="conflict-meta-body"></tbody>
+      </table>
+      <p id="conflict-diff-status" aria-live="polite"></p>
+      <div class="code-block diff-view" id="conflict-diff" aria-label="<%= t('正文行级差异') %>"></div>
+      <details class="disclosure"><summary><i class="fas fa-chevron-down" aria-hidden="true"></i><%= t('查看远端最新版完整正文') %></summary><pre class="code-block" id="conflict-remote-full"></pre>
+      </details>
+      <details class="disclosure"><summary><i class="fas fa-chevron-down" aria-hidden="true"></i><%= t('查看我的稿件完整正文') %></summary><pre class="code-block" id="conflict-candidate-full"></pre>
+      </details>
+      <div class="action-row action-row-end">
+        <button type="button" class="cyber-btn cyber-btn-secondary" id="conflict-load-remote"><%= t('放弃我的稿件，加载远端最新版') %></button>
+        <button type="button" class="cyber-btn" id="conflict-save-mine"><%= t('以我的版本保存') %></button>
       </div>
-      <div class="admin-tab-panel" id="panel-rendered" role="tabpanel" aria-labelledby="tab-rendered" data-panel="rendered" hidden>
-        <iframe id="rendered-preview" class="admin-rendered-preview" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-scripts" title="内容预览"></iframe>
+    </section>
+
+    <section class="panel" id="content-section" data-unsaved="fields">
+      <div class="panel-head">
+        <div class="segmented" role="tablist" aria-label="<%= t('内容视图') %>">
+          <button type="button" id="tab-raw" role="tab" aria-controls="panel-raw" aria-selected="true" tabindex="0" data-tab="raw">
+            <i class="fas fa-code" aria-hidden="true"></i>
+            <span><%= t('原始内容') %></span>
+          </button>
+          <button type="button" id="tab-rendered" role="tab" aria-controls="panel-rendered" aria-selected="false" tabindex="-1" data-tab="rendered">
+            <i class="fas fa-eye" aria-hidden="true"></i>
+            <span><%= t('预览') %></span>
+          </button>
+        </div>
+        <a class="icon-btn" href="<%= publicUrl %>" target="_blank" rel="noopener noreferrer" aria-label="<%= t('打开公开页面') %>" title="<%= t('打开公开页面') %>">
+          <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+        </a>
       </div>
-    </div>
-  </section>
+
+      <div id="panel-raw" role="tabpanel" aria-labelledby="tab-raw">
+        <textarea class="content-viewer" id="content-textarea" readonly aria-label="<%= t('原始内容') %>"><%= sharedPage.htmlContent %></textarea>
+      </div>
+      <div id="panel-rendered" role="tabpanel" aria-labelledby="tab-rendered" hidden>
+        <iframe id="rendered-preview" class="preview-frame" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-scripts" title="<%= t('内容预览') %>"></iframe>
+      </div>
+    </section>
+
+    <section id="history-section">
+      <div class="section-head">
+      <h2><%= t('历史版本') %></h2>
+      <p><%= t('查看、比较或恢复某个旧版本；恢复只改内容，不动密码与有效期。') %></p>
+      <details class="disclosure">
+        <summary><i class="fas fa-chevron-down" aria-hidden="true"></i><%= t('历史版本能做什么') %></summary>
+        <p><%= t('可查看单个版本的源码与预览、比较任意两个版本，并将某个版本恢复为新的当前版本。恢复只改内容，不改变密码、有效期等访问策略。所有者还可以永久清除某个非当前版本：清除后该版本只保留不含内容的墓碑记录，且不可恢复。') %></p>
+      </details>
+      </div>
+      <div class="history-body">
+      <p id="history-status" class="admin-muted" aria-live="polite"><%= t('正在加载历史…') %></p>
+      <button type="button" class="cyber-btn cyber-btn-secondary" id="history-retry" hidden><%= t('重试') %></button>
+      <div id="history-list"></div>
+      <div class="admin-pagination" id="history-pager" hidden>
+        <button type="button" class="text-control" id="history-prev"><%= t('上一页') %></button>
+        <span id="history-page-info"></span>
+        <button type="button" class="text-control" id="history-next"><%= t('下一页') %></button>
+      </div>
+      <div class="panel compare-bar reveal" id="history-compare-bar" hidden>
+        <span id="history-compare-selection"></span>
+        <button type="button" class="cyber-btn" id="history-compare-run"><%= t('比较所选版本') %></button>
+        <button type="button" class="cyber-btn cyber-btn-secondary" id="history-compare-clear"><%= t('清除选择') %></button>
+      </div>
+      <div id="history-compare-result" class="panel reveal" hidden>
+        <h3><%= t('版本比较') %> <span id="history-compare-title"></span></h3>
+        <table class="diff-meta" id="history-compare-meta" hidden>
+          <thead>
+            <tr><th scope="col"><%= t('字段') %></th><th scope="col"><%= t('旧版') %></th><th scope="col"><%= t('新版') %></th></tr>
+          </thead>
+          <tbody id="history-compare-meta-body"></tbody>
+        </table>
+        <p id="history-compare-status" aria-live="polite"></p>
+        <div class="code-block diff-view" id="history-compare-diff" aria-label="<%= t('正文行级差异') %>"></div>
+        <details class="disclosure"><summary><i class="fas fa-chevron-down" aria-hidden="true"></i><%= t('查看旧版完整正文') %></summary><pre class="code-block" id="history-compare-before-full"></pre>
+        </details>
+        <details class="disclosure"><summary><i class="fas fa-chevron-down" aria-hidden="true"></i><%= t('查看新版完整正文') %></summary><pre class="code-block" id="history-compare-after-full"></pre>
+        </details>
+      </div>
+      <div id="history-source" class="panel reveal" hidden>
+        <h3><%= t('版本源码') %> <span id="history-source-title"></span></h3>
+        <p id="history-source-status" aria-live="polite"></p>
+        <pre class="code-block" id="history-source-body"></pre>
+        <div class="action-row action-row-end">
+          <button type="button" class="cyber-btn cyber-btn-secondary" id="history-source-close"><%= t('关闭') %></button>
+        </div>
+      </div>
+      <div id="history-preview" class="panel reveal" hidden>
+        <h3><%= t('版本预览') %> <span id="history-preview-title"></span></h3>
+        <iframe id="history-preview-frame" class="preview-frame" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-scripts" title="<%= t('历史版本预览') %>"></iframe>
+        <div class="action-row action-row-end">
+          <button type="button" class="cyber-btn cyber-btn-secondary" id="history-preview-close"><%= t('关闭预览') %></button>
+        </div>
+      </div>
+      <div id="history-restore" class="panel reveal" hidden>
+        <h3><%= t('恢复版本') %> <span id="history-restore-title"></span></h3>
+        <p id="history-restore-status" aria-live="polite"></p>
+        <p class="field-hint"><%= t('恢复会将所选版本的内容写入为新的当前 Revision，并记录恢复来源；若所选版本与当前内容相同，则不会产生新版本。当前密码、有效期、发布状态、收藏与浏览量不会改变。') %></p>
+        <div class="action-row action-row-end">
+          <button type="button" class="cyber-btn cyber-btn-secondary" id="history-restore-cancel"><%= t('取消') %></button>
+          <button type="button" class="cyber-btn" id="history-restore-confirm"><%= t('确认恢复') %></button>
+        </div>
+      </div>
+      <div id="history-purge" class="panel reveal" hidden>
+        <h3><%= t('永久清除版本') %> <span id="history-purge-title"></span></h3>
+        <p id="history-purge-status" aria-live="polite"></p>
+        <p class="field-hint"><%= t('清除将永久移除该版本保存在线上的正文、标题、简介与主题快照，只保留不含内容的墓碑记录（版本号、时间与来源），且不可恢复。清除只针对该版本：其他版本中相同的内容片段、离线备份以及接收者已经下载的副本不在清除范围内。') %></p>
+        <div class="field">
+          <label for="history-purge-confirm-input"><%- t('输入版本号 <span id="history-purge-target"></span> 以确认清除') %></label>
+          <input type="text" id="history-purge-confirm-input" inputmode="numeric" autocomplete="off" placeholder="<%= t('输入要清除的版本号') %>">
+        </div>
+        <div class="action-row action-row-end">
+          <button type="button" class="cyber-btn cyber-btn-secondary" id="history-purge-cancel"><%= t('取消') %></button>
+          <button type="button" class="cyber-btn cyber-btn-danger" id="history-purge-confirm" disabled><%= t('确认清除') %></button>
+        </div>
+      </div>
+      </div>
+    </section>
+  </div>
+
+  <%- include('partials/site-footer', { credit: false }) %>
 </div>
 
 <script type="application/json" id="page-data"><%- pageDataJson %></script>
