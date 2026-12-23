@@ -1,0 +1,17 @@
+<%#
+  链接菜单（UI SDK ui-menu）。鼠标设备是悬浮菜单，小触屏自动变成底部抽屉。
+  参数：label 菜单名；items [{ label, href, current }]；triggerClass 触发按钮样式；
+       triggerText 触发按钮文字（默认同 label）；icon 只显示图标时的图标类名；align 对齐边。
+%><ui-menu presentation="auto">
+  <ui-menu-trigger>
+    <button type="button" class="<%= triggerClass %>"<% if (locals.icon) { %> aria-label="<%= label %>" title="<%= label %>"<% } %>><% if (locals.icon) { %><i class="<%= icon %>" aria-hidden="true"></i><% } else { %><span><%= locals.triggerText || label %></span><i class="fas fa-chevron-down" aria-hidden="true"></i><% } %></button>
+  </ui-menu-trigger>
+  <ui-menu-content align="<%= locals.align || 'start' %>" side-offset="8" collision-padding="16" hidden>
+    <ui-menu-group>
+      <ui-menu-group-label><%= label %></ui-menu-group-label>
+      <% items.forEach(function (item) { %>
+        <ui-menu-item as-child><a class="menu-item" href="<%= item.href %>"<% if (item.current) { %> aria-current="true"<% } %>><%= item.label %></a></ui-menu-item>
+      <% }); %>
+    </ui-menu-group>
+  </ui-menu-content>
+</ui-menu>

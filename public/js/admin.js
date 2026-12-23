@@ -174,58 +174,42 @@ window.Toast = {
     });
   }
 
+  // <ui-alert-dialog>（views/partials/ui/confirm-dialog.ejs）。焦点圈定、Esc、
+  // 关闭后焦点归位、执行中不可关闭都由组件负责，这里只管删什么和结果提示。
   var modal = document.getElementById('delete-modal');
   var modalTarget = document.getElementById('delete-modal-target');
-  var confirmBtn = document.getElementById('delete-modal-confirm');
-  var cancelBtn = document.getElementById('delete-modal-cancel');
+  var modalConfirm = document.getElementById('delete-modal-confirm');
   var modalStatus = document.getElementById('delete-modal-status');
 
-  if (!modal || !modalTarget || !confirmBtn || !cancelBtn || !modalStatus) return;
+  if (!modal || !modalTarget || !modalConfirm || !modalStatus) return;
 
+  var confirmBtn = modalConfirm.querySelector('button');
   var pendingDelete = null;
-  var lastFocusedElement = null;
 
-  function focusableElements() {
-    return Array.from(modal.querySelectorAll(
-      'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    )).filter(function (element) {
-      return !element.hidden && element.getAttribute('aria-hidden') !== 'true';
-    });
-  }
-
-  function openDeleteModal(target, onConfirm, trigger) {
+  function openDeleteModal(target, onConfirm) {
     modalTarget.textContent = target;
+    modalStatus.textContent = '';
+    confirmBtn.textContent = '删除';
     pendingDelete = onConfirm;
-    lastFocusedElement = trigger || document.activeElement;
-    confirmBtn.disabled = false;
-    confirmBtn.textContent = '删除';
-    cancelBtn.disabled = false;
-    modalStatus.textContent = '';
-    modal.setAttribute('aria-busy', 'false');
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    cancelBtn.focus();
+    // 组件脚本是 module，可能比第一次点击晚到。
+    customElements.whenDefined('ui-alert-dialog').then(function () { modal.api.open(); });
   }
 
-  function closeDeleteModal() {
-    if (modal.hidden) return;
-    if (modal.getAttribute('aria-busy') === 'true') return;
+  modalConfirm.addEventListener('action', function (event) {
+    if (!pendingDelete) return;
 
-    modal.hidden = true;
-    document.body.style.overflow = '';
-    modalTarget.textContent = '';
-    confirmBtn.disabled = false;
-    confirmBtn.textContent = '删除';
-    cancelBtn.disabled = false;
-    modalStatus.textContent = '';
-    modal.setAttribute('aria-busy', 'false');
-    pendingDelete = null;
+    confirmBtn.textContent = '删除中…';
+    modalStatus.textContent = '正在删除，请稍候…';
 
-    if (lastFocusedElement && document.contains(lastFocusedElement)) {
-      lastFocusedElement.focus();
-    }
-    lastFocusedElement = null;
-  }
+    event.detail.waitUntil(pendingDelete().then(function () {
+      pendingDelete = null;
+    }, function (error) {
+      Toast.error(error.message || '删除失败');
+      modalStatus.textContent = '删除失败，请重试或取消。';
+      confirmBtn.textContent = '删除';
+      throw error;
+    }));
+  });
 
   async function readJson(response) {
     try {
@@ -256,7 +240,7 @@ window.Toast = {
 
         Toast.success('分享已删除');
         setTimeout(function () { window.location.reload(); }, 800);
-      }, button);
+      });
     });
   });
 
@@ -346,63 +330,9 @@ window.Toast = {
 
         Toast.success('已删除 ' + data.deleted + ' 个分享');
         setTimeout(function () { window.location.reload(); }, 800);
-      }, batchDeleteBtn);
+      });
     });
   }
-
-  confirmBtn.addEventListener('click', async function () {
-    if (!pendingDelete || confirmBtn.disabled) return;
-
-    confirmBtn.disabled = true;
-    confirmBtn.textContent = '删除中…';
-    cancelBtn.disabled = true;
-    modalStatus.textContent = '正在删除，请稍候…';
-    modal.setAttribute('aria-busy', 'true');
-    modalStatus.focus();
-
-    try {
-      await pendingDelete();
-    } catch (error) {
-      Toast.error(error.message || '删除失败');
-      modal.setAttribute('aria-busy', 'false');
-      confirmBtn.disabled = false;
-      confirmBtn.textContent = '删除';
-      cancelBtn.disabled = false;
-      modalStatus.textContent = '删除失败，请重试或取消。';
-      confirmBtn.focus();
-    }
-  });
-
-  cancelBtn.addEventListener('click', closeDeleteModal);
-  modal.querySelector('.admin-modal-backdrop').addEventListener('click', closeDeleteModal);
-
-  modal.addEventListener('keydown', function (event) {
-    if (event.key === 'Tab') {
-      var elements = focusableElements();
-      if (elements.length === 0) {
-        event.preventDefault();
-        return;
-      }
-
-      var first = elements[0];
-      var last = elements[elements.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-  });
-
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && !modal.hidden) {
-      event.preventDefault();
-      closeDeleteModal();
-    }
-  });
 })();
 
 // --- Clone intents (T08) ---------------------------------------------------

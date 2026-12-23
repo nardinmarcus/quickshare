@@ -202,29 +202,34 @@ test('list Favorite Share controls expose server state, focus semantics, and 44p
   );
 });
 
-test('delete modal and tabs implement one accessible keyboard controller', () => {
+test('the delete dialog is the shared alert dialog and tabs support arrow keys', async () => {
+  const pages = await adminRequest('/admin/pages');
   const adminScript = fs.readFileSync(path.join(__dirname, '../public/js/admin.js'), 'utf8');
   const detailScript = fs.readFileSync(path.join(__dirname, '../public/js/admin-detail.js'), 'utf8');
 
+  // 焦点圈定、Esc、焦点归位由 UI SDK 的 ui-alert-dialog 负责，页面脚本不再自己实现一套。
+  assert.match(pages.text, /<ui-alert-dialog id="delete-modal"/);
+  assert.match(pages.text, /<ui-alert-dialog-title>确认删除<\/ui-alert-dialog-title>/);
+  assert.match(pages.text, /<ui-alert-dialog-description>[\s\S]*?id="delete-modal-target"/);
+  assert.match(pages.text, /<script type="module" src="\/js\/vendor\/ui-sdk\.js[^"]*"/);
   assert.match(adminScript, /function openDeleteModal\(/);
-  assert.match(adminScript, /lastFocusedElement/);
-  assert.match(adminScript, /focusableElements/);
-  assert.match(adminScript, /event\.key === 'Tab'/);
-  assert.match(adminScript, /lastFocusedElement\.focus\(\)/);
-  assert.doesNotMatch(adminScript, /cloneNode/);
+  assert.match(adminScript, /modal\.api\.open\(\)/);
+  assert.doesNotMatch(adminScript, /event\.key === 'Tab'|cloneNode/);
+
   assert.match(detailScript, /ArrowRight/);
   assert.match(detailScript, /ArrowLeft/);
   assert.match(detailScript, /event\.key === 'Home'/);
   assert.match(detailScript, /event\.key === 'End'/);
 });
 
-test('busy deletion cannot be dismissed and exposes progress', () => {
-  const pages = fs.readFileSync(path.join(__dirname, '../views/admin-pages.ejs'), 'utf8');
+test('busy deletion cannot be dismissed and exposes progress', async () => {
+  const pages = await adminRequest('/admin/pages');
   const adminScript = fs.readFileSync(path.join(__dirname, '../public/js/admin.js'), 'utf8');
 
-  assert.match(pages, /id="delete-modal-status"[^>]+role="status"[^>]+aria-live="polite"/);
-  assert.match(adminScript, /function closeDeleteModal\(\) \{[\s\S]*?aria-busy'\) === 'true'[\s\S]*?return;/);
-  assert.match(adminScript, /cancelBtn\.disabled = true/);
+  assert.match(pages.text, /id="delete-modal-status"[^>]+role="status"[^>]+aria-live="polite"/);
+  // `action` + waitUntil：请求没结束前，组件锁住两个按钮，也不响应 Esc 和遮罩点击。
+  assert.match(pages.text, /<ui-alert-dialog-close id="delete-modal-confirm" value="confirm" action>/);
+  assert.match(adminScript, /modalConfirm\.addEventListener\('action'[\s\S]*?event\.detail\.waitUntil\(/);
   assert.match(adminScript, /modalStatus\.textContent = '正在删除，请稍候…'/);
 });
 

@@ -1,0 +1,353 @@
+/* =====================================================================
+   组件库：全站共用控件的唯一样式来源，取值只来自 tokens.css。
+   行为（菜单、气泡、确认框、抽屉）由 UI SDK 提供，这里只写外观；
+   对应的模板在 views/partials/ui/。
+   ===================================================================== */
+
+/* ----- 按压式小控件 ----- */
+.text-control,
+.chip,
+.icon-btn,
+.segmented button {
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-enter),
+    color var(--motion-fast) var(--ease-enter);
+}
+
+.text-control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-touch);
+  padding: 0 var(--space-3);
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.text-control:is(.is-active, [aria-pressed="true"], [data-open]) {
+  color: var(--ink);
+}
+
+.text-control.disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chip.is-active {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.chip-icon {
+  width: var(--control-sm);
+  padding: 0;
+  justify-content: center;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-md);
+  height: var(--control-md);
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.icon-btn:is([data-open], :active) {
+  background: var(--fill-strong);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.segmented button {
+  flex: 1;
+  height: var(--control-sm);
+  padding: 0 var(--space-4);
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* 触发按钮里的箭头：打开时转向 */
+:is(.text-control, .chip) .fa-chevron-down {
+  width: 12px;
+  height: 12px;
+  transition: rotate var(--motion-fast) var(--ease-enter);
+}
+
+:is(.text-control, .chip)[data-open] .fa-chevron-down {
+  rotate: 180deg;
+}
+
+@media (hover: hover) {
+  .text-control:not(.disabled):hover {
+    color: var(--ink);
+  }
+
+  .icon-btn:hover {
+    background: var(--fill-strong);
+  }
+}
+
+/* ----- 悬浮层：菜单与气泡 ----- */
+:is([data-slot="menu-content"], [data-slot="popover-content"]) {
+  border: 0;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  white-space: normal;
+  text-align: start;
+  transform-origin: var(--transform-origin);
+}
+
+[data-slot="menu-content"] {
+  min-width: 180px;
+}
+
+[data-slot="popover-content"] {
+  width: 304px;
+  max-width: calc(100vw - var(--space-8));
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  height: auto;
+  min-height: var(--control-md);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: calc(var(--float-radius) - var(--float-inset));
+  background: none;
+  color: var(--ink);
+  font: 400 14px/1.5 var(--font-ui);
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu-item:is([data-highlighted], :active) {
+  background: var(--fill-strong);
+}
+
+.menu-item[data-destructive] {
+  color: var(--danger);
+}
+
+.menu-item[aria-current="true"] {
+  font-weight: 600;
+}
+
+.menu-item[aria-current="true"]::after {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: auto;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+.ui-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 菜单名只在抽屉里显示；悬浮菜单紧挨触发按钮，不需要重复。
+   抽屉里截断文字只能用 clip：hidden 会变成滚动容器，手指从这里下滑就关不掉抽屉。 */
+[data-slot="menu-group-label"] {
+  overflow: clip;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-presentation="popover"] [data-slot="menu-group-label"] {
+  display: none;
+}
+
+:is([data-slot="menu-content"], [data-slot="popover-content"])[data-presentation="popover"] {
+  transition:
+    opacity var(--motion-fast) var(--ease-enter),
+    scale var(--motion-normal) var(--motion-easing);
+}
+
+:is([data-slot="menu-content"], [data-slot="popover-content"])[data-presentation="popover"]:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.96;
+}
+
+:is([data-slot="menu-content"], [data-slot="popover-content"])[data-presentation="popover"][data-ending-style] {
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-exit);
+}
+
+/* ----- 底部抽屉：同一批组件在小触屏上的形态 ----- */
+:is([data-slot="menu-content"], [data-slot="popover-content"])[data-presentation="sheet"] {
+  --sheet-backdrop: var(--scrim);
+  width: 100%;
+  max-width: none;
+  padding: var(--sheet-inset) var(--sheet-inset) calc(var(--sheet-inset) + env(safe-area-inset-bottom));
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+}
+
+[data-slot="popover-content"][data-presentation="sheet"] {
+  padding: var(--space-5) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom));
+}
+
+/* 拖动把手：提示可以下滑关闭 */
+:is([data-slot="menu-content"], [data-slot="popover-content"])[data-presentation="sheet"]::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-1);
+  margin: 0 auto var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--fill-strong);
+}
+
+[data-presentation="sheet"] .menu-item {
+  min-height: var(--space-12);
+  border-radius: calc(var(--sheet-radius) - var(--sheet-inset));
+  font-size: 16px;
+}
+
+/* ----- 确认对话框 ----- */
+[data-slot="alert-dialog-content"] {
+  width: min(420px, calc(100% - var(--space-8)));
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+  background: var(--bg);
+  font: 400 15px/1.6 var(--font-ui);
+  transition:
+    opacity var(--motion-normal) var(--ease-enter),
+    scale var(--motion-normal) var(--motion-easing);
+}
+
+[data-slot="alert-dialog-backdrop"] {
+  transition: opacity var(--motion-normal) var(--ease-enter);
+}
+
+:is([data-slot="alert-dialog-content"], [data-slot="alert-dialog-backdrop"]):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+[data-slot="alert-dialog-content"]:is([data-starting-style], [data-ending-style]) {
+  scale: 0.96;
+}
+
+:is([data-slot="alert-dialog-content"], [data-slot="alert-dialog-backdrop"])[data-ending-style] {
+  transition-duration: var(--motion-exit);
+  transition-timing-function: var(--ease-exit);
+}
+
+[data-slot="alert-dialog-title"] {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+[data-slot="alert-dialog-description"] {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.dialog-warning {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--danger);
+}
+
+.dialog-status {
+  min-height: 24px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* ----- 连续曲率圆角：Chrome / Edge 139+ 生效，其他浏览器保留普通圆角。胶囊和圆形不加。 ----- */
+@supports (corner-shape: superellipse(1.25)) {
+  .menu-item,
+  :is([data-slot="menu-content"], [data-slot="popover-content"], [data-slot="alert-dialog-content"]) {
+    corner-shape: var(--corner);
+  }
+}
+
+/* ----- 触屏：点击区域不小于 44px ----- */
+@media (hover: none) {
+  .icon-btn {
+    width: var(--control-touch);
+    height: var(--control-touch);
+  }
+
+  .segmented button {
+    height: var(--control-touch);
+  }
+
+  .chip {
+    height: var(--space-10);
+    padding: 0 var(--space-4);
+  }
+
+  .chip-icon {
+    width: var(--space-10);
+    padding: 0;
+  }
+}

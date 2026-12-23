@@ -1,0 +1,182 @@
+/* =====================================================================
+   设计令牌：全站唯一定义处。其他样式表只引用，不再定义（由 test/repo-guardrails.test.js 检查）。
+
+   分三层：
+   1. 基础值   颜色、4px 间距、圆角、字体、动效、层级
+   2. 组件语义 悬浮层、对话框、抽屉等复用的取值
+   3. 映射     --ui-* 交给 UI SDK；旧变量名留给还没迁移的 legacy 样式
+   ===================================================================== */
+
+/* 层的先后只在这里声明：UI SDK 的默认外观（components）高于 legacy，低于所有不分层的规则。 */
+@layer legacy, components;
+
+:root {
+  /* 深浅色只由 color-scheme 决定：默认跟随系统，data-theme 可以强制其一。 */
+  color-scheme: light dark;
+
+  /* ----- 1. 基础值 ----- */
+  --bg: light-dark(#ffffff, #0b0b0b);
+  --fill: light-dark(#f5f5f5, #181818);
+  --fill-strong: light-dark(#ebebeb, #262626);
+  --ink: light-dark(#111111, #f3f3f3);
+  --muted: light-dark(#666666, #949494);
+  --on-ink: light-dark(#ffffff, #0b0b0b);
+  --danger: light-dark(#b3261e, #ff8a80);
+  --scrim: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.6));
+
+  /* 间距：4px 的倍数，编号即倍数 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-18: 72px;
+
+  /* 圆角：嵌套时内圆角 = 外圆角 − 间距，最小 --radius-xs；胶囊和圆形不参与 */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --corner: superellipse(1.25);
+
+  /* 控件高度：鼠标 32 / 36，触屏不小于 44 */
+  --control-sm: 32px;
+  --control-md: 36px;
+  --control-touch: 44px;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --col-home: 700px;
+  --col-admin: 760px;
+  --col-wide: 960px;
+
+  /* 动效：一套时长与曲线，只解释状态变化。进入先快后慢，离开更短且加速。 */
+  --motion-fast: 120ms;
+  --motion-normal: 200ms;
+  --motion-exit: 150ms;
+  --motion-easing: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.58, 1);
+  --ease-exit: cubic-bezier(0.42, 0, 1, 1);
+
+  --z-base: 1;
+  --z-dropdown: 100;
+  --z-modal: 200;
+  --z-toast: 300;
+
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
+
+  /* ----- 2. 组件语义 ----- */
+  --radius-block: var(--radius-xl);
+  --radius-row: var(--radius-lg);
+
+  /* 悬浮层：菜单、气泡。全站唯一允许的阴影，只给没有遮罩的悬浮层用。 */
+  --float-bg: light-dark(#ffffff, #181818);
+  --float-radius: var(--radius-lg);
+  --float-inset: var(--space-1);
+  --shadow-float:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4)),
+    0 8px 24px -4px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.6));
+
+  /* 底部抽屉：同一组件在小触屏上的形态 */
+  --sheet-radius: var(--radius-xl);
+  --sheet-inset: var(--space-2);
+
+  /* ----- 3a. UI SDK 映射 ----- */
+  --ui-background: var(--float-bg);
+  --ui-foreground: var(--ink);
+  --ui-muted: var(--fill-strong);
+  --ui-muted-foreground: var(--muted);
+  --ui-border: transparent;
+  --ui-input: transparent;
+  --ui-primary: var(--ink);
+  --ui-primary-foreground: var(--on-ink);
+  --ui-destructive: var(--danger);
+  --ui-ring: var(--ink);
+  --ui-ring-border: var(--ink);
+  --ui-overlay: var(--scrim);
+  --ui-shadow: var(--shadow-float);
+  /* UI SDK 的浮层圆角是 --ui-radius × 1.5，选项圆角再减一个 --ui-spacing */
+  --ui-radius: calc(var(--float-radius) / 1.5);
+  --ui-spacing: var(--space-1);
+  --ui-font-size: 14px;
+  --ui-line-height: 1.5;
+  --ui-font-sans: var(--font-ui);
+  --ui-font-mono: var(--font-mono);
+
+  /* ----- 3b. 旧变量名：只减不增，legacy 规则删完后一起删除 ----- */
+  --transition-fast: 0.12s ease;
+  --transition-normal: 0.2s ease;
+  --transition-slow: 0.2s ease;
+  --easing-bounce: cubic-bezier(0.2, 0, 0, 1);
+  --ink-rgb: 17, 17, 17;
+  --bg-primary-rgb: 255, 255, 255;
+  --primary: var(--ink);
+  --primary-rgb: var(--ink-rgb);
+  --primary-dark: var(--ink);
+  --primary-light: var(--ink);
+  --primary-foreground: var(--on-ink);
+  --secondary: var(--muted);
+  --accent: var(--ink);
+  --accent-rgb: var(--ink-rgb);
+  --accent-foreground: var(--on-ink);
+  --dark: var(--bg);
+  --light: var(--ink);
+  --bg-main: var(--bg);
+  --bg-input: var(--fill);
+  --bg-secondary: var(--fill);
+  --surface-raised: var(--bg);
+  --surface-subtle: var(--fill);
+  --surface-hover: var(--fill-strong);
+  --divider-color: transparent;
+  --control-border: transparent;
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --border-color: transparent;
+  --gradient-bg: var(--bg);
+  --card-shadow: none;
+  --button-hover: var(--fill-strong);
+  --result-bg: var(--fill);
+  --file-drop-bg: var(--fill);
+  --error-bg: var(--fill);
+  --error-border: var(--danger);
+  --error-text: var(--danger);
+  --success-color: var(--ink);
+  --success-color-rgb: var(--ink-rgb);
+  --error-color: var(--danger);
+  --text: var(--ink);
+  --bg-card: var(--bg);
+}
+
+/* 悬浮层底色在深色下比页面亮一档，里面的控件底色跟着再抬一档，否则会和底色融在一起。 */
+:is([data-slot="menu-content"], [data-slot="popover-content"]) {
+  --fill: light-dark(#f5f5f5, #262626);
+  --fill-strong: light-dark(#ebebeb, #333333);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* 仅供 legacy 的 rgba(var(--x-rgb), a) 使用：light-dark() 给不了三元组，只能写两遍。 */
+[data-theme="dark"] {
+  --ink-rgb: 243, 243, 243;
+  --bg-primary-rgb: 11, 11, 11;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink-rgb: 243, 243, 243;
+    --bg-primary-rgb: 11, 11, 11;
+  }
+}

@@ -1,4 +1,4 @@
-<%- include('partials/header', { title, page, csrfToken }) %>
+<%- include('partials/header', { title, page, csrfToken, uiSdk: true }) %>
 <%
   const typeLabel = filters.type || '类型';
   const statusLabel = filters.status === 'public' ? '公开' : (filters.status === 'protected' ? '密码保护' : '状态');
@@ -53,65 +53,70 @@
       </form>
 
       <div class="share-filters">
-        <details class="menu" data-menu>
-          <summary class="chip <%= filters.type ? 'is-active' : '' %>"><span><%= typeLabel %></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-          <div class="menu-panel">
-            <a class="menu-item" href="<%= adminPagesUrl({ type: '', page: '' }) %>" <% if (!filters.type) { %>aria-current="true"<% } %>>全部类型</a>
-            <% ['html', 'markdown', 'svg', 'mermaid'].forEach(function(t) { %>
-              <a class="menu-item" href="<%= adminPagesUrl({ type: t, page: '' }) %>" <% if (filters.type === t) { %>aria-current="true"<% } %>><%= t %></a>
-            <% }); %>
-          </div>
-        </details>
-
-        <details class="menu" data-menu>
-          <summary class="chip <%= filters.status ? 'is-active' : '' %>"><span><%= statusLabel %></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-          <div class="menu-panel">
-            <a class="menu-item" href="<%= adminPagesUrl({ status: '', page: '' }) %>" <% if (!filters.status) { %>aria-current="true"<% } %>>全部状态</a>
-            <a class="menu-item" href="<%= adminPagesUrl({ status: 'public', page: '' }) %>" <% if (filters.status === 'public') { %>aria-current="true"<% } %>>公开</a>
-            <a class="menu-item" href="<%= adminPagesUrl({ status: 'protected', page: '' }) %>" <% if (filters.status === 'protected') { %>aria-current="true"<% } %>>密码保护</a>
-          </div>
-        </details>
-
-        <details class="menu menu-end" data-menu>
-          <summary class="chip chip-icon <%= filters.favorite ? 'is-active' : '' %>" aria-label="收藏筛选" title="收藏筛选"><i class="<%= filters.favorite ? 'fas' : 'far' %> fa-star" aria-hidden="true"></i></summary>
-          <div class="menu-panel">
-            <a class="menu-item" href="<%= adminPagesUrl({ favorite: '', page: '' }) %>" <% if (!filters.favorite) { %>aria-current="true"<% } %>>全部 Shares</a>
-            <a class="menu-item" href="<%= adminPagesUrl({ favorite: 'true', page: '' }) %>" <% if (filters.favorite) { %>aria-current="true"<% } %>>Favorite Shares</a>
-          </div>
-        </details>
+        <%- include('partials/ui/menu', {
+          label: '类型',
+          triggerText: typeLabel,
+          triggerClass: 'chip' + (filters.type ? ' is-active' : ''),
+          items: [{ label: '全部类型', href: adminPagesUrl({ type: '', page: '' }), current: !filters.type }]
+            .concat(['html', 'markdown', 'svg', 'mermaid'].map((type) => (
+              { label: type, href: adminPagesUrl({ type, page: '' }), current: filters.type === type }
+            )))
+        }) %>
+        <%- include('partials/ui/menu', {
+          label: '状态',
+          triggerText: statusLabel,
+          triggerClass: 'chip' + (filters.status ? ' is-active' : ''),
+          items: [
+            { label: '全部状态', href: adminPagesUrl({ status: '', page: '' }), current: !filters.status },
+            { label: '公开', href: adminPagesUrl({ status: 'public', page: '' }), current: filters.status === 'public' },
+            { label: '密码保护', href: adminPagesUrl({ status: 'protected', page: '' }), current: filters.status === 'protected' }
+          ]
+        }) %>
+        <%- include('partials/ui/menu', {
+          label: '收藏筛选',
+          icon: (filters.favorite ? 'fas' : 'far') + ' fa-star',
+          triggerClass: 'chip chip-icon' + (filters.favorite ? ' is-active' : ''),
+          align: 'end',
+          items: [
+            { label: '全部 Shares', href: adminPagesUrl({ favorite: '', page: '' }), current: !filters.favorite },
+            { label: 'Favorite Shares', href: adminPagesUrl({ favorite: 'true', page: '' }), current: Boolean(filters.favorite) }
+          ]
+        }) %>
       </div>
     </div>
 
     <div class="share-options">
-      <details class="menu" data-menu>
-        <summary class="text-control"><span>排序：<%= activeSort.label %></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="menu-panel">
-          <% sortOptions.forEach(function(option) { %>
-            <a class="menu-item" href="<%= adminPagesUrl({ sort: option.sort, order: option.order, page: '' }) %>" <% if (option === activeSort) { %>aria-current="true"<% } %>><%= option.label %></a>
-          <% }); %>
-        </div>
-      </details>
+      <%- include('partials/ui/menu', {
+        label: '排序',
+        triggerText: '排序：' + activeSort.label,
+        triggerClass: 'text-control',
+        items: sortOptions.map((option) => (
+          { label: option.label, href: adminPagesUrl({ sort: option.sort, order: option.order, page: '' }), current: option === activeSort }
+        ))
+      }) %>
 
       <span class="share-options-end">
         <button type="button" class="text-control" id="select-mode-btn" aria-pressed="false">选择</button>
 
-        <details class="menu menu-end" data-menu>
-          <summary class="text-control <%= hasDateFilter ? 'is-active' : '' %>"><span>更多</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-          <div class="menu-panel menu-panel-wide">
-            <p class="menu-label">创建日期</p>
+        <ui-popover presentation="auto">
+          <ui-popover-trigger>
+            <button type="button" class="text-control <%= hasDateFilter ? 'is-active' : '' %>"><span>更多</span><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+          </ui-popover-trigger>
+          <ui-popover-content class="share-more" align="end" align-offset="12" side-offset="8" collision-padding="16" aria-label="更多选项" hidden>
+            <p class="ui-label">创建日期</p>
             <div class="admin-date-range">
               <input type="date" id="filter-date-from" value="<%= filters.dateFrom || '' %>" aria-label="开始日期">
               <span aria-hidden="true">至</span>
               <input type="date" id="filter-date-to" value="<%= filters.dateTo || '' %>" aria-label="结束日期">
             </div>
-            <div class="menu-row">
+            <div class="share-more-row">
               <button type="button" class="cyber-btn cyber-btn-secondary" id="date-filter-btn">筛选</button>
               <% if (hasDateFilter) { %>
                 <a class="text-control" href="<%= adminPagesUrl({ dateFrom: '', dateTo: '', page: '' }) %>">清除日期</a>
               <% } %>
             </div>
 
-            <p class="menu-label">行高</p>
+            <p class="ui-label">行高</p>
             <div class="segmented" role="group" aria-label="行高">
               <button type="button" data-density-option="comfortable" aria-pressed="true">宽松</button>
               <button type="button" data-density-option="compact" aria-pressed="false">紧凑</button>
@@ -121,8 +126,8 @@
               <i class="fas fa-download" aria-hidden="true"></i>
               <span>导出清单（不含正文）</span>
             </a>
-          </div>
-        </details>
+          </ui-popover-content>
+        </ui-popover>
       </span>
     </div>
 
@@ -153,7 +158,13 @@
                   <div class="share-main">
                     <a class="share-title admin-page-title" href="/admin/pages/<%= encodeURIComponent(sharedPage.id) %>"><%= shareName %></a>
                     <p class="share-meta">
+                      <span class="share-meta-time"><%= formatShareListTime(sharedPage.created_at, now) %></span>
                       <% if (isUnpublished) { %><span>已下架</span><% } %>
+                      <% if (isExpired) { %>
+                        <span class="admin-expired-badge">已过期</span>
+                      <% } else if (isExpiringSoon) { %>
+                        <span class="admin-expiring-badge">即将过期</span>
+                      <% } %>
                       <span><%= sharedPage.is_protected === 1 ? '密码保护' : '公开' %></span>
                       <% if (sharedPage.is_protected === 1 && sharedPage.visiblePassword) { %>
                         <code class="admin-password-value"><%= sharedPage.visiblePassword %></code>
@@ -161,17 +172,12 @@
                         <span>密码不可查看</span>
                       <% } %>
                       <span><%= sharedPage.view_count || 0 %> 次访问</span>
-                      <% if (isExpired) { %>
-                        <span class="admin-expired-badge">已过期</span>
-                      <% } else if (isExpiringSoon) { %>
-                        <span class="admin-expiring-badge">即将过期</span>
-                      <% } %>
                       <% if (sharedPage.description) { %><span class="admin-page-description"><%= sharedPage.description %></span><% } %>
                     </p>
                   </div>
                   <time class="share-time" datetime="<%= new Date(Number(sharedPage.created_at)).toISOString() %>" title="<%= formatManagementDateTime(sharedPage.created_at) %>"><%= formatShareListTime(sharedPage.created_at, now) %></time>
                   <div class="share-actions">
-                    <a class="icon-btn" href="<%= publicPageUrl(sharedPage.id) %>" target="_blank" rel="noopener noreferrer" aria-label="打开公开页面 <%= shareName %>" title="打开公开页面">
+                    <a class="icon-btn share-open" href="<%= publicPageUrl(sharedPage.id) %>" target="_blank" rel="noopener noreferrer" aria-label="打开公开页面 <%= shareName %>" title="打开公开页面">
                       <i class="fas fa-external-link-alt" aria-hidden="true"></i>
                     </a>
                     <button
@@ -189,36 +195,38 @@
                       <i class="<%= sharedPage.is_favorite ? 'fas' : 'far' %> fa-star admin-favorite-icon" aria-hidden="true"></i>
                       <span class="sr-only admin-favorite-label"><%= sharedPage.is_favorite ? '取消收藏' : '收藏' %></span>
                     </button>
-                    <button
-                      type="button"
-                      class="icon-btn admin-publish-toggle"
-                      data-publish-toggle
-                      data-page-id="<%= sharedPage.id %>"
-                      data-page-title="<%= shareName %>"
-                      data-published="<%= isUnpublished ? 'false' : 'true' %>"
-                      data-access-revision="<%= sharedPage.access_revision || '1' %>"
-                      aria-pressed="<%= isUnpublished ? 'false' : 'true' %>"
-                      aria-label="<%= isUnpublished ? `重新发布分享 ${shareName}` : `下架分享 ${shareName}` %>"
-                      title="<%= isUnpublished ? '重新发布' : '下架' %>"
-                    >
-                      <i class="<%= isUnpublished ? 'fas fa-eye' : 'fas fa-eye-slash' %>" aria-hidden="true"></i>
-                    </button>
-                    <form method="post" action="/admin/pages/<%= encodeURIComponent(sharedPage.id) %>/clone" class="admin-inline-form">
-                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                      <button type="submit" class="icon-btn admin-clone-btn" aria-label="克隆分享 <%= shareName %>" title="克隆">
-                        <i class="fas fa-copy" aria-hidden="true"></i>
-                      </button>
-                    </form>
-                    <button
-                      type="button"
-                      class="icon-btn admin-delete-btn"
-                      data-page-id="<%= sharedPage.id %>"
-                      data-page-title="<%= shareName %>"
-                      aria-label="删除分享 <%= shareName %>"
-                      title="删除"
-                    >
-                      <i class="fas fa-trash-alt" aria-hidden="true"></i>
-                    </button>
+                    <ui-menu presentation="auto">
+                      <ui-menu-trigger>
+                        <button type="button" class="icon-btn" aria-label="更多操作 <%= shareName %>" title="更多操作">
+                          <i class="fas fa-ellipsis-h" aria-hidden="true"></i>
+                        </button>
+                      </ui-menu-trigger>
+                      <ui-menu-content align="end" side-offset="8" collision-padding="16" hidden>
+                        <ui-menu-group>
+                          <ui-menu-group-label><%= shareName %></ui-menu-group-label>
+                          <ui-menu-item as-child><a class="menu-item" href="<%= publicPageUrl(sharedPage.id) %>" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i>打开公开页面</a></ui-menu-item>
+                          <form method="post" action="/admin/pages/<%= encodeURIComponent(sharedPage.id) %>/clone" class="admin-inline-form" role="none">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <ui-menu-item as-child><button type="submit" class="menu-item admin-clone-btn"><i class="fas fa-copy" aria-hidden="true"></i>克隆</button></ui-menu-item>
+                          </form>
+                          <ui-menu-item as-child><button
+                            type="button"
+                            class="menu-item admin-publish-toggle"
+                            data-publish-toggle
+                            data-page-id="<%= sharedPage.id %>"
+                            data-page-title="<%= shareName %>"
+                            data-published="<%= isUnpublished ? 'false' : 'true' %>"
+                            data-access-revision="<%= sharedPage.access_revision || '1' %>"
+                          ><i class="<%= isUnpublished ? 'fas fa-eye' : 'fas fa-eye-slash' %>" aria-hidden="true"></i><%= isUnpublished ? '重新发布' : '下架' %></button></ui-menu-item>
+                          <ui-menu-item as-child destructive><button
+                            type="button"
+                            class="menu-item admin-delete-btn"
+                            data-page-id="<%= sharedPage.id %>"
+                            data-page-title="<%= shareName %>"
+                          ><i class="fas fa-trash-alt" aria-hidden="true"></i>删除</button></ui-menu-item>
+                        </ui-menu-group>
+                      </ui-menu-content>
+                    </ui-menu>
                   </div>
                 </li>
               <% }) %>
@@ -264,19 +272,14 @@
   <% } %>
 </div>
 
-<div id="delete-modal" class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-description" aria-busy="false" hidden>
-  <div class="admin-modal-backdrop" aria-hidden="true"></div>
-  <div class="admin-modal-content" tabindex="-1">
-    <h3 id="delete-modal-title">确认删除</h3>
-    <p id="delete-modal-description">确定要删除 <strong id="delete-modal-target"></strong> 吗？</p>
-    <p class="admin-modal-warning">此操作无法撤销。</p>
-    <p id="delete-modal-status" class="admin-modal-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
-    <div class="admin-modal-actions">
-      <button type="button" class="cyber-btn cyber-btn-secondary" id="delete-modal-cancel">取消</button>
-      <button type="button" class="cyber-btn cyber-btn-danger" id="delete-modal-confirm">删除</button>
-    </div>
-  </div>
-</div>
+<%- include('partials/ui/confirm-dialog', {
+  id: 'delete-modal',
+  title: '确认删除',
+  question: '确定要删除',
+  warning: '此操作无法撤销。',
+  confirmLabel: '删除',
+  pendingLabel: '正在删除，请稍候…'
+}) %>
 
 <script src="/js/admin.js"></script>
 <script src="/js/admin-favorite.js"></script>

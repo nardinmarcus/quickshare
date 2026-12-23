@@ -80,7 +80,7 @@ test('applied migrations are never edited', () => {
 test('retired UI themes, web fonts and Font Awesome stay removed', () => {
   const surfaces = [
     'config.js', 'app.js', ...listFiles('views', '.ejs'), ...listFiles('routes', '.js'),
-    ...listFiles(path.join('public', 'js'), '.js'), path.join('public', 'css', 'styles.css')
+    ...listFiles(path.join('public', 'js'), '.js'), ...listFiles(path.join('public', 'css'), '.css')
   ];
   const banned = /fonts\.googleapis|fonts\.gstatic|font-?awesome|cdnjs\.cloudflare\.com\/ajax\/libs\/font|UI_THEME|theme-(hacker|cyberpunk|popart)|data-theme="(hacker|cyberpunk|popart)"/i;
   const offenders = surfaces.filter(f => banned.test(read(f)));
@@ -90,7 +90,7 @@ test('retired UI themes, web fonts and Font Awesome stay removed', () => {
 
 // styles.css = `@layer legacy { … }` (old rules, shrink-only) + an unlayered tail
 // (the single-column system). New rules go in the tail.
-const LEGACY_LAYER_MAX_BYTES = 94_429;
+const LEGACY_LAYER_MAX_BYTES = 92_820;
 
 function splitStyles() {
   const css = read(path.join('public', 'css', 'styles.css'));
@@ -122,6 +122,49 @@ test('the unlayered CSS tail draws no lines, shadows or gradients and uses token
   const rawColors = decls.match(/#[0-9a-f]{3,8}\b/gi) || [];
   assert.ok(rawColors.length <= 2,
     `Use var(--bg|--fill|--fill-strong|--ink|--muted|--on-ink|--danger) instead of raw colours (found ${rawColors.join(', ')})`);
+});
+
+// tokens.css is the only place design tokens are defined; every other stylesheet
+// references them. ui.css (components) and page stylesheets start on the new system.
+const TOKENS_CSS = path.join('public', 'css', 'tokens.css');
+const stripComments = css => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const definedVars = css => [...stripComments(css).matchAll(/(?:^|[;{\s])(--[a-z0-9-]+)\s*:/gi)].map(m => m[1]);
+
+test('design tokens are defined only in tokens.css', () => {
+  const tokens = new Set(definedVars(read(TOKENS_CSS)));
+  assert.ok(tokens.has('--bg') && tokens.has('--space-1'), 'tokens.css must define the base tokens');
+  const offenders = listFiles(path.join('public', 'css'), '.css')
+    .filter(f => f !== TOKENS_CSS)
+    .flatMap(f => definedVars(read(f)).filter(v => tokens.has(v)).map(v => `${f}: ${v}`));
+  assert.deepEqual(offenders, [], 'Change the value in public/css/tokens.css instead of redefining the token.');
+});
+
+test('component and page stylesheets use tokens, the 4px grid and one shadow', () => {
+  for (const file of ['ui.css', 'share-list.css'].map(f => path.join('public', 'css', f))) {
+    const css = stripComments(read(file));
+    assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(|gradient\(/i, `${file}: use colour tokens`);
+
+    const decls = [...css.matchAll(/(?:^|[;{])\s*([a-z-]+)\s*:\s*([^;{}]+)/gi)].map(([, prop, value]) => [prop, value.trim()]);
+    const lines = decls.filter(([prop, value]) =>
+      /^border(-(top|right|bottom|left|inline|block)(-(start|end))?)?$/.test(prop) && !/^(none|0)$/.test(value));
+    assert.deepEqual(lines, [], `${file}: no borders or dividers; layer with bg/fill/fill-strong`);
+
+    const shadows = decls.filter(([prop, value]) =>
+      /^(box|text)-shadow$/.test(prop) && !/^(none|var\(--(shadow-float|focus-ring)\))$/.test(value));
+    assert.deepEqual(shadows, [], `${file}: only --shadow-float, on floating layers without a backdrop`);
+
+    const offGrid = decls.filter(([prop, value]) =>
+      /^(margin|padding|gap|row-gap|column-gap|inset|top|right|bottom|left)(-|$)/.test(prop)
+      && [...value.matchAll(/(\d+(?:\.\d+)?)px/g)].some(([, n]) => Number(n) % 4 !== 0));
+    assert.deepEqual(offGrid, [], `${file}: spacing is a multiple of 4px (--space-*)`);
+  }
+});
+
+test('the vendored UI SDK matches the version pinned in its build script', () => {
+  const [, version] = read(path.join('scripts', 'vendor-ui-sdk.js')).match(/(\d+\.\d+\.\d+-beta\.\d+)/);
+  for (const file of [path.join('public', 'js', 'vendor', 'ui-sdk.js'), path.join('public', 'css', 'vendor', 'ui-sdk.css')]) {
+    assert.ok(read(file).slice(0, 400).includes(version), `${file}: run \`npm run vendor:ui-sdk\` (expected ${version})`);
+  }
 });
 
 test('content types are exactly html, markdown, svg and mermaid', () => {

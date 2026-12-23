@@ -121,8 +121,9 @@ test('homepage folds publish settings into a summary and keeps one result copy a
   assert.doesNotMatch(homepage.text, /另一个发布会话/);
 
   // Publish-flow motion runs on one token set with one reveal keyframe.
-  assert.match(css, /--motion-normal:\s*200ms/);
-  assert.match(css, /--motion-easing:\s*cubic-bezier\(0\.2, 0, 0, 1\)/);
+  const tokens = fs.readFileSync(path.join(__dirname, '../public/css/tokens.css'), 'utf8');
+  assert.match(tokens, /--motion-normal:\s*200ms/);
+  assert.match(tokens, /--motion-easing:\s*cubic-bezier\(0\.2, 0, 0, 1\)/);
   assert.match(css, /@keyframes publishReveal/);
 });
 
@@ -130,7 +131,8 @@ test('homepage layout keeps the publishing flow in one centered column', () => {
   const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
 
   // 单栏：首页内容栏固定 700px，视口再宽也不变宽
-  assert.match(css, /--col-home:\s*700px/);
+  const tokens = fs.readFileSync(path.join(__dirname, '../public/css/tokens.css'), 'utf8');
+  assert.match(tokens, /--col-home:\s*700px/);
   assert.match(css, /\.main-container\s*\{[^}]*max-width:\s*calc\(var\(--col-home\) \+ 40px\)[^}]*min-height:\s*100dvh/s);
   // 内容从顶部按视口比例下移，不做垂直居中：展开发布设置时只向下生长，不把页面往上推
   assert.match(css, /\.app-header\s*\{[^}]*margin:\s*0;[^}]*padding:\s*clamp\(40px, 15vh, 150px\) 0 30px/s);

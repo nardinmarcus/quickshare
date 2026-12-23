@@ -1,0 +1,532 @@
+/* =====================================================================
+   分享列表页（/admin/pages）。取值只来自 tokens.css，共用控件在 ui.css。
+   断点只有两个：860px（导航换行，在 styles.css）、640px（窄屏布局）。
+   ===================================================================== */
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ----- 搜索与筛选 ----- */
+.share-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-12);
+  padding: 0 var(--space-2) 0 var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--fill);
+  transition: background-color var(--motion-fast) var(--ease-enter);
+}
+
+.share-toolbar:has(input[type="search"]:focus) {
+  background: var(--fill-strong);
+}
+
+.share-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+}
+
+.share-search input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  height: var(--space-12);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* 焦点由整条搜索栏的底色表示 */
+.share-search input[type="search"]:focus-visible {
+  outline: none;
+}
+
+.share-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.share-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--space-1) calc(var(--space-3) * -1) 0;
+}
+
+.share-options-end {
+  display: flex;
+  align-items: center;
+}
+
+.share-options .text-control {
+  font-size: 13px;
+}
+
+/* ----- “更多”气泡 ----- */
+.admin-date-range,
+.share-more-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-date-range {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.admin-date-range input[type="date"] {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--space-10);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+.share-more .segmented {
+  display: flex;
+}
+
+.share-more .ui-label:not(:first-child) {
+  margin-top: var(--space-1);
+}
+
+/* 菜单项自带内边距，向外退回同样的距离，让图标与上方内容左对齐 */
+.share-more .menu-item {
+  width: auto;
+  margin: 0 calc(var(--space-3) * -1) calc(var(--space-2) * -1);
+}
+
+/* ----- 列表 ----- */
+.admin-container .share-group-title {
+  margin: var(--space-4) 0 var(--space-1);
+  padding-left: var(--space-3);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.share-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-row);
+  transition: background-color var(--motion-fast) var(--ease-enter);
+}
+
+.share-row:is(:has(.row-checkbox:checked), :has([data-open])) {
+  background: var(--fill);
+}
+
+/* 行圆角 16，内边距 8：类型方块 16 − 8 = 8 */
+.share-type,
+.share-check {
+  flex: none;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+}
+
+.share-type {
+  display: grid;
+  border-radius: calc(var(--radius-row) - var(--space-2));
+  background: var(--fill);
+  color: var(--ink);
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  transition: background-color var(--motion-fast) var(--ease-enter);
+}
+
+.share-row:is(:has(.row-checkbox:checked), :has([data-open])) .share-type {
+  background: var(--fill-strong);
+}
+
+.share-check {
+  position: relative;
+  z-index: var(--z-base);
+  display: none;
+  cursor: pointer;
+}
+
+[data-selecting="true"] .share-check {
+  display: grid;
+}
+
+[data-selecting="true"] .share-type {
+  display: none;
+}
+
+.share-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.share-title {
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 整行可点：标题链接的点击区域铺满行，操作按钮浮在其上 */
+.share-title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-row);
+}
+
+.share-title:focus-visible {
+  outline: none;
+}
+
+.share-title:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.share-meta {
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-meta > * {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.share-meta > * + *::before {
+  content: "·";
+  margin: 0 var(--space-1);
+  color: var(--muted);
+}
+
+/* 时间在宽屏单独成列，窄屏和触屏并入这一行 */
+.share-meta > .share-meta-time {
+  display: none;
+}
+
+.share-meta-time + *::before {
+  display: none;
+}
+
+.share-meta .admin-password-value {
+  position: relative;
+  z-index: var(--z-base);
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  user-select: all;
+}
+
+.share-meta :is(.admin-expired-badge, .admin-expiring-badge) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.share-row:is(.is-unpublished, .admin-expired) .share-title {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.share-time {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ----- 行操作：常用两个露在外面，其余收进“更多” ----- */
+.share-actions {
+  position: relative;
+  z-index: var(--z-base);
+  flex: none;
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.share-actions .admin-list-favorite-toggle {
+  min-width: 0;
+  min-height: 0;
+}
+
+.share-row:has([data-open]) .share-actions {
+  display: flex;
+}
+
+.share-row:has([data-open]) .share-time {
+  display: none;
+}
+
+.admin-inline-form {
+  display: block;
+  margin: 0;
+}
+
+@media (hover: hover) {
+  .share-row:is(:hover, :focus-within) {
+    background: var(--fill);
+  }
+
+  .share-row:is(:hover, :focus-within) .share-type {
+    background: var(--fill-strong);
+  }
+
+  .share-row:is(:hover, :focus-within) .share-actions {
+    display: flex;
+  }
+
+  .share-row:is(:hover, :focus-within) .share-time {
+    display: none;
+  }
+}
+
+.share-groups[data-selecting="true"] .share-row .share-actions {
+  display: none;
+}
+
+.share-groups[data-selecting="true"] .share-row .share-time {
+  display: block;
+}
+
+/* ----- 紧凑行高：标题、状态、时间排成一行 ----- */
+[data-density="compact"] .share-row {
+  min-height: var(--space-10);
+  padding-block: var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+[data-density="compact"] .share-title::after {
+  border-radius: var(--radius-md);
+}
+
+[data-density="compact"] :is(.share-type, .share-check) {
+  height: var(--space-6);
+}
+
+[data-density="compact"] .share-type {
+  border-radius: calc(var(--radius-md) - var(--space-1));
+  font-size: 10px;
+}
+
+[data-density="compact"] .share-main {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+[data-density="compact"] .share-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 14px;
+}
+
+[data-density="compact"] .share-meta {
+  flex: 1 0 auto;
+  max-width: 55%;
+}
+
+[data-density="compact"] .share-meta .admin-page-description {
+  display: none;
+}
+
+/* ----- 批量操作条 ----- */
+.batch-toolbar {
+  position: fixed;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: var(--z-dropdown);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.batch-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: auto;
+  min-height: var(--control-md);
+  cursor: pointer;
+}
+
+.batch-toolbar input[type="checkbox"] {
+  accent-color: var(--on-ink);
+}
+
+#batch-count {
+  opacity: 0.72;
+}
+
+.batch-toolbar .cyber-btn {
+  min-height: var(--control-md);
+  padding: 0 var(--space-4);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.batch-toolbar .cyber-btn-danger {
+  color: var(--danger);
+}
+
+/* ----- 翻页 ----- */
+.admin-page-jump {
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-page-jump input {
+  width: var(--space-18);
+  min-height: var(--control-md);
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}
+
+/* ----- 连续曲率圆角 ----- */
+@supports (corner-shape: superellipse(1.25)) {
+  .share-row,
+  .share-title::after,
+  .share-type,
+  .admin-date-range input {
+    corner-shape: var(--corner);
+  }
+}
+
+/* ----- 触屏或窄屏：行操作常驻右侧，时间并入元信息 ----- */
+@media (hover: none), (max-width: 640px) {
+  .share-row {
+    padding-right: 0;
+  }
+
+  .share-row .share-time,
+  .share-groups[data-selecting="true"] .share-row .share-time {
+    display: none;
+  }
+
+  .share-meta > .share-meta-time {
+    display: inline;
+  }
+
+  .share-meta-time + *::before {
+    display: inline;
+  }
+
+  .share-actions {
+    display: flex;
+    gap: 0;
+  }
+
+  /* 已在“更多”里，窄屏不重复 */
+  .share-open {
+    display: none;
+  }
+
+  [data-density="comfortable"] .share-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 触屏没有悬停，用按下反馈代替 */
+@media (hover: none) {
+  .share-row:has(.share-title:active) {
+    background: var(--fill);
+  }
+
+  .share-check {
+    height: var(--control-touch);
+  }
+
+  .admin-date-range input[type="date"],
+  .share-search input[type="search"] {
+    font-size: 16px;
+  }
+
+  .batch-toolbar .cyber-btn {
+    min-height: var(--control-touch);
+  }
+}
+
+@media (max-width: 640px) {
+  .share-toolbar {
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  .share-search {
+    flex-basis: 100%;
+    padding-left: var(--space-1);
+  }
+
+  .share-row {
+    margin-inline: calc(var(--space-3) * -1);
+  }
+
+  .admin-container .share-group-title {
+    padding-left: 0;
+  }
+
+  [data-density="compact"] .share-main {
+    display: block;
+  }
+
+  [data-density="compact"] .share-meta {
+    max-width: none;
+  }
+
+  .batch-toolbar {
+    right: var(--space-3);
+    left: var(--space-3);
+    justify-content: space-between;
+    gap: var(--space-2);
+    transform: none;
+    padding-left: var(--space-4);
+  }
+}
