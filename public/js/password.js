@@ -23,7 +23,7 @@
       }
 
       if (!passwordInput.value) {
-        errorMessage.textContent = '请输入密码';
+        errorMessage.textContent = t('请输入密码');
         passwordInput.setAttribute('aria-invalid', 'true');
         passwordInput.focus();
         return;
@@ -32,7 +32,7 @@
       isSubmitting = true;
       form.setAttribute('aria-busy', 'true');
       submitButton.disabled = true;
-      submitButton.textContent = '验证中...';
+      submitButton.textContent = t('验证中...');
       errorMessage.textContent = '';
 
       try {
@@ -50,19 +50,19 @@
           return;
         }
 
-        errorMessage.textContent = data.error || '密码错误，请重试';
+        errorMessage.textContent = data.error || t('密码错误，请重试');
         passwordInput.setAttribute('aria-invalid', 'true');
         passwordInput.focus();
         passwordInput.select();
       } catch (error) {
-        errorMessage.textContent = '网络异常，请稍后重试';
+        errorMessage.textContent = t('网络异常，请稍后重试');
         passwordInput.setAttribute('aria-invalid', 'true');
         passwordInput.focus();
       } finally {
         isSubmitting = false;
         form.setAttribute('aria-busy', 'false');
         submitButton.disabled = false;
-        submitButton.textContent = '解锁并查看';
+        submitButton.textContent = t('解锁并查看');
       }
     });
   });

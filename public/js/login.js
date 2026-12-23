@@ -12,7 +12,7 @@
       passwordInput.setAttribute('type', type);
       toggleButton.querySelector('i').className =
         type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
-      toggleButton.setAttribute('aria-label', type === 'password' ? '显示密码' : '隐藏密码');
+      toggleButton.setAttribute('aria-label', type === 'password' ? t('显示密码') : t('隐藏密码'));
     });
   });
 })();

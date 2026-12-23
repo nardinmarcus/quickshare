@@ -1,36 +1,36 @@
 <%# 密钥表的一行。apiKey 为空时用作 <template>，新建密钥后由 admin-apis.js 克隆并填入。 %><%
   const key = locals.apiKey || { id: '', name: '', key_prefix: '', scopeList: [], created_at: 0 };
 %><tr role="row" data-api-key-id="<%= key.id %>">
-  <td role="cell" data-label="名称"><strong data-key-name><%= key.name %></strong></td>
-  <td role="cell" data-label="前缀"><code class="api-key-prefix"><%= key.key_prefix %></code></td>
-  <td role="cell" data-label="凭据版本"><span class="api-key-version"><%= key.credential_version || '1' %></span></td>
-  <td role="cell" data-label="授权范围" class="api-key-scopes">
+  <td role="cell" data-label="<%= t('名称') %>"><strong data-key-name><%= key.name %></strong></td>
+  <td role="cell" data-label="<%= t('前缀') %>"><code class="api-key-prefix"><%= key.key_prefix %></code></td>
+  <td role="cell" data-label="<%= t('凭据版本') %>"><span class="api-key-version"><%= key.credential_version || '1' %></span></td>
+  <td role="cell" data-label="<%= t('授权范围') %>" class="api-key-scopes">
     <div>
       <div class="scope-list">
-        <% [['share:create', '创建'], ['share:read', '读取已授权 Share'], ['share:update', '编辑已授权 Share'], ['share:publish', '上下架已授权 Share']].forEach(([scope, label]) => { %>
+        <% [['share:create', t('创建')], ['share:read', t('读取已授权 Share')], ['share:update', t('编辑已授权 Share')], ['share:publish', t('上下架已授权 Share')]].forEach(([scope, label]) => { %>
           <label class="check">
             <input type="checkbox" class="api-scope-checkbox" data-scope="<%= scope %>" <%= key.scopeList.includes(scope) ? 'checked' : '' %>>
             <span><%= label %></span>
           </label>
         <% }) %>
       </div>
-      <span class="api-scope-status" role="status" aria-live="polite">改动会自动保存</span>
+      <span class="api-scope-status" role="status" aria-live="polite"><%= t('改动会自动保存') %></span>
     </div>
   </td>
-  <td role="cell" data-label="创建时间"><% if (key.id) { %><time datetime="<%= new Date(Number(key.created_at)).toISOString() %>"><%= formatManagementDateTime(key.created_at) %></time><% } else { %><time></time><% } %></td>
-  <td role="cell" data-label="最近使用">
+  <td role="cell" data-label="<%= t('创建时间') %>"><% if (key.id) { %><time datetime="<%= new Date(Number(key.created_at)).toISOString() %>"><%= formatManagementDateTime(key.created_at) %></time><% } else { %><time></time><% } %></td>
+  <td role="cell" data-label="<%= t('最近使用') %>">
     <% if (key.last_used_at) { %>
       <time datetime="<%= new Date(Number(key.last_used_at)).toISOString() %>"><%= formatManagementDateTime(key.last_used_at) %></time>
     <% } else { %>
-      <span class="admin-muted">从未使用</span>
+      <span class="admin-muted"><%= t('从未使用') %></span>
     <% } %>
   </td>
-  <td role="cell" data-label="操作">
+  <td role="cell" data-label="<%= t('操作') %>">
     <div class="key-actions">
-      <button type="button" class="icon-btn api-key-rotate-btn" data-label="轮换 API 密钥" aria-label="轮换 API 密钥 <%= key.name %>" title="轮换">
+      <button type="button" class="icon-btn api-key-rotate-btn" data-label="<%= t('轮换 API 密钥') %>" aria-label="<%= t('轮换 API 密钥') %> <%= key.name %>" title="<%= t('轮换') %>">
         <i class="fas fa-sync-alt" aria-hidden="true"></i>
       </button>
-      <button type="button" class="icon-btn api-key-delete-btn" data-label="删除 API 密钥" aria-label="删除 API 密钥 <%= key.name %>" title="删除">
+      <button type="button" class="icon-btn api-key-delete-btn" data-label="<%= t('删除 API 密钥') %>" aria-label="<%= t('删除 API 密钥') %> <%= key.name %>" title="<%= t('删除') %>">
         <i class="fas fa-trash-alt" aria-hidden="true"></i>
       </button>
     </div>

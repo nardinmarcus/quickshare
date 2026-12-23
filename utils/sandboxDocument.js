@@ -33,11 +33,12 @@ function renderSandboxedDocument(renderedContent, contentType, {
   description,
   pageUrl,
   socialImageUrl,
-  viewEventUrl
+  viewEventUrl,
+  t = (source) => source
 } = {}) {
   const escapedContent = escapeHtml(renderedContent);
   const pageTitle = title ? `${escapeHtml(title)} - QuickShare` : 'QuickShare';
-  const ogDescription = description ? escapeHtml(description) : '通过 QuickShare 分享的内容';
+  const ogDescription = description ? escapeHtml(description) : t('通过 QuickShare 分享的内容');
   const ogUrl = pageUrl ? escapeHtml(pageUrl) : '';
 
   return `
@@ -93,7 +94,7 @@ function renderSandboxedDocument(renderedContent, contentType, {
   `;
 }
 
-async function prepareSandboxContent(rawContent, requestedCodeType, markdownTheme) {
+async function prepareSandboxContent(rawContent, requestedCodeType, markdownTheme, t) {
   let processedContent = rawContent;
   let contentType = normalizeCodeType(rawContent, requestedCodeType);
   const codeBlocks = extractCodeBlocks(rawContent);
@@ -104,7 +105,7 @@ async function prepareSandboxContent(rawContent, requestedCodeType, markdownThem
     processedContent = codeBlocks[0].content;
   }
 
-  const renderedContent = await renderContent(processedContent, contentType, markdownTheme);
+  const renderedContent = await renderContent(processedContent, contentType, markdownTheme, t);
 
   return {
     contentType,

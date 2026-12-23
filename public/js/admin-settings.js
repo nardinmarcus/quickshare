@@ -9,7 +9,7 @@
   var persisted = toggle.checked;
 
   function describe(passwordRequired) {
-    return passwordRequired ? '需要密码' : '公开发布';
+    return passwordRequired ? t('需要密码') : t('公开发布');
   }
 
   function render(message, isError) {
@@ -23,7 +23,7 @@
     var contentType = response.headers.get('content-type') || '';
 
     if (!contentType.includes('application/json')) {
-      throw new Error('服务器返回了无法识别的响应');
+      throw new Error(t('服务器返回了无法识别的响应'));
     }
 
     return response.json();
@@ -33,7 +33,7 @@
     var hadFocus = document.activeElement === toggle;
     toggle.disabled = true;
     status.classList.remove('is-error');
-    status.textContent = '正在保存首页访问设置…';
+    status.textContent = t('正在保存首页访问设置…');
 
     try {
       var response = await fetch('/admin/settings/homepage-access', {
@@ -49,19 +49,19 @@
 
       if (!response.ok || data.success !== true) {
         if (response.status === 401) {
-          throw new Error('登录已失效，请重新登录管理后台');
+          throw new Error(t('登录已失效，请重新登录管理后台'));
         }
-        throw new Error(data.error || '保存失败');
+        throw new Error(data.error || t('保存失败'));
       }
 
       if (typeof data.changed !== 'boolean' || data.passwordRequired !== passwordRequired) {
-        throw new Error('服务器返回了无效的设置状态');
+        throw new Error(t('服务器返回了无效的设置状态'));
       }
 
       persisted = data.passwordRequired;
-      render('已保存：' + describe(persisted));
+      render(t('已保存：{state}', { state: describe(persisted) }));
     } catch (error) {
-      render('保存失败：' + (error.message || '请稍后重试'), true);
+      render(t('保存失败：{reason}', { reason: error.message || t('请稍后重试') }), true);
       throw error;
     } finally {
       if (hadFocus) toggle.focus();

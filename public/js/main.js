@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const shareDescriptionInput = document.getElementById('share-description');
   const shareExpiresInput = document.getElementById('share-expires');
   const shareExpiresHint = document.getElementById('share-expires-hint');
-  const expiryDefaultHint = '将在所选日期结束后到期';
+  const expiryDefaultHint = t('将在所选日期结束后到期');
   const orphanChoice = document.getElementById('publish-orphan-choice');
   const orphanAbandonButton = document.getElementById('publish-orphan-abandon');
   const orphanCancelButton = document.getElementById('publish-orphan-cancel');
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       const allowedExts = ['.html', '.htm', '.md', '.markdown', '.svg', '.mmd', '.mermaid'];
       if (!allowedExts.some(ext => file.name.toLowerCase().endsWith(ext))) {
-        Toast.error('请上传 HTML / Markdown / SVG / Mermaid 文件');
+        Toast.error(t('请上传 HTML / Markdown / SVG / Mermaid 文件'));
         return;
       }
       
@@ -253,16 +253,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       resetPublishedState();
       closePublishPreview(false);
-      setPublishState('idle', '准备发布');
+      setPublishState('idle', t('准备发布'));
       // 同步到高亮区域
       syncToTextarea();
       // 显示成功提示
-      Toast.success('内容已清除');
+      Toast.success(t('内容已清除'));
     });
   }
   
   const customPasswordPattern = /^[A-Za-z0-9!@#$%^&*()_+\-=.,?~]{4,12}$/;
-  const customPasswordError = '自定义密码必须为 4–12 位，仅可包含英文字母、数字及 !@#$%^&*()_+-=.,?~';
+  const customPasswordError = t('自定义密码必须为 4–12 位，仅可包含英文字母、数字及 !@#$%^&*()_+-=.,?~');
 
   function passwordValidationError(password) {
     return customPasswordPattern.test(password) ? '' : customPasswordError;
@@ -360,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
       manualCopyOutput.focus();
       manualCopyOutput.select();
     }
-    Toast.error('自动复制失败，请从下方文本框手动复制');
+    Toast.error(t('自动复制失败，请从下方文本框手动复制'));
     return false;
   }
 
@@ -373,8 +373,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setButtonBusy(
       prepublishPreviewButton,
       false,
-      '生成预览中…',
-      '<i class="fas fa-eye mr-1" aria-hidden="true"></i>安全预览'
+      t('生成预览中…'),
+      '<i class="fas fa-eye mr-1" aria-hidden="true"></i>' + t('安全预览')
     );
     if (prepublishPreviewButton) prepublishPreviewButton.disabled = isSubmitting;
     if (generateButton && !isSubmitting) generateButton.disabled = false;
@@ -417,19 +417,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (hasPublishedResult) {
-      if (resultEyebrow) resultEyebrow.textContent = '上次发布结果';
+      if (resultEyebrow) resultEyebrow.textContent = t('上次发布结果');
       if (resultSection) resultSection.dataset.status = 'previous';
-      setPublishState('idle', '草稿已修改，下方链接仍指向上次发布的内容');
+      setPublishState('idle', t('草稿已修改，下方链接仍指向上次发布的内容'));
       return;
     }
 
-    setPublishState('idle', '内容已更改，可以预览或发布');
+    setPublishState('idle', t('内容已更改，可以预览或发布'));
   }
 
   function resetPasswordVisibility() {
     if (customPasswordInput) customPasswordInput.type = 'password';
     if (toggleCustomPasswordBtn) {
-      toggleCustomPasswordBtn.setAttribute('aria-label', '显示密码');
+      toggleCustomPasswordBtn.setAttribute('aria-label', t('显示密码'));
       toggleCustomPasswordBtn.innerHTML = '<i class="fas fa-eye" aria-hidden="true"></i>';
     }
   }
@@ -441,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resultSection.dataset.status = 'current';
     }
     hasPublishedResult = false;
-    if (resultEyebrow) resultEyebrow.textContent = '发布回执';
+    if (resultEyebrow) resultEyebrow.textContent = t('发布回执');
     if (resultUrl) {
       resultUrl.textContent = '';
       resultUrl.dataset.originalUrl = '';
@@ -493,7 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
     resetPublishedState();
     closePublishPreview(false);
     syncToTextarea();
-    setPublishState('idle', '准备发布');
+    setPublishState('idle', t('准备发布'));
     if (htmlInput) htmlInput.focus();
   }
 
@@ -503,14 +503,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!passwordHint) return;
 
     if (!password) {
-      passwordHint.textContent = '仅限英文字母、数字及 !@#$%^&*()_+-=.,?~';
+      passwordHint.textContent = t('仅限英文字母、数字及 !@#$%^&*()_+-=.,?~');
       passwordHint.className = 'field-hint';
       if (customPasswordInput) customPasswordInput.setAttribute('aria-invalid', 'false');
       return;
     }
 
     const error = passwordValidationError(password);
-    passwordHint.textContent = error || '密码格式有效';
+    passwordHint.textContent = error || t('密码格式有效');
     passwordHint.className = error ? 'field-hint error' : 'field-hint valid';
     if (customPasswordInput) customPasswordInput.setAttribute('aria-invalid', error ? 'true' : 'false');
   }
@@ -521,8 +521,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (passwordCustomMode) passwordCustomMode.classList.add('hidden');
     if (passwordModeSummary) {
       passwordModeSummary.textContent = userCustomPassword
-        ? '将使用已设置的自定义密码'
-        : '自动生成 6 位数字密码';
+        ? t('将使用已设置的自定义密码')
+        : t('自动生成 6 位数字密码');
     }
   }
 
@@ -567,11 +567,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updatePublishSettingsSummary() {
     if (!publishSettingsSummary) return;
-    const access = passwordToggle && passwordToggle.checked ? '密码保护' : '持有链接可访问';
+    const access = passwordToggle && passwordToggle.checked ? t('密码保护') : t('持有链接可访问');
     const expiry = shareExpiresInput && shareExpiresInput.value
-      ? `${shareExpiresInput.value} 到期`
-      : '长期有效';
-    const title = shareTitleInput && shareTitleInput.value.trim() ? '已设标题' : '自动提取标题';
+      ? t('{date} 到期', { date: shareExpiresInput.value })
+      : t('长期有效');
+    const title = shareTitleInput && shareTitleInput.value.trim() ? t('已设标题') : t('自动提取标题');
     publishSettingsSummary.textContent = `${access} · ${expiry} · ${title}`;
   }
 
@@ -581,8 +581,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const copyButtonDefaultMarkup = '<i class="fas fa-copy mr-1" aria-hidden="true"></i>复制链接';
-  const copyButtonPasswordMarkup = '<i class="fas fa-key mr-1" aria-hidden="true"></i>复制链接和密码';
+  const copyButtonDefaultMarkup = '<i class="fas fa-copy mr-1" aria-hidden="true"></i>' + t('复制链接');
+  const copyButtonPasswordMarkup = '<i class="fas fa-key mr-1" aria-hidden="true"></i>' + t('复制链接和密码');
 
   function showResultPassword(password) {
     if (generatedPassword) generatedPassword.textContent = password || '';
@@ -602,7 +602,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function flashCopied(button) {
     if (!button || button.dataset.flashTimer) return;
     const original = button.innerHTML;
-    button.innerHTML = '<i class="fas fa-check mr-1" aria-hidden="true"></i>已复制';
+    button.innerHTML = '<i class="fas fa-check mr-1" aria-hidden="true"></i>' + t('已复制');
     button.classList.add('is-copied');
     button.dataset.flashTimer = String(setTimeout(() => {
       button.innerHTML = original;
@@ -653,7 +653,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleCustomPasswordBtn.addEventListener('click', () => {
       const isHidden = customPasswordInput.type === 'password';
       customPasswordInput.type = isHidden ? 'text' : 'password';
-      toggleCustomPasswordBtn.setAttribute('aria-label', isHidden ? '隐藏密码' : '显示密码');
+      toggleCustomPasswordBtn.setAttribute('aria-label', isHidden ? t('隐藏密码') : t('显示密码'));
       toggleCustomPasswordBtn.innerHTML = isHidden
         ? '<i class="fas fa-eye-slash" aria-hidden="true"></i>'
         : '<i class="fas fa-eye" aria-hidden="true"></i>';
@@ -682,7 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
     shareExpiresInput.addEventListener('change', () => {
       const expiresAt = shareExpiresInput.value ? expiryAtEndOfLocalDay(shareExpiresInput.value) : null;
       const invalid = expiresAt !== null && (!Number.isFinite(expiresAt) || expiresAt <= Date.now());
-      shareExpiresHint.textContent = invalid ? '请选择今天或之后的到期日期' : expiryDefaultHint;
+      shareExpiresHint.textContent = invalid ? t('请选择今天或之后的到期日期') : expiryDefaultHint;
       shareExpiresHint.className = invalid ? 'field-hint error' : 'field-hint';
     });
   }
@@ -1025,7 +1025,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const htmlContent = htmlInput ? htmlInput.value.trim() : '';
     if (!htmlContent) {
-      const error = userFacingError('请输入要分享的内容');
+      const error = userFacingError(t('请输入要分享的内容'));
       error.focusTarget = htmlInput;
       throw error;
     }
@@ -1077,10 +1077,10 @@ document.addEventListener('DOMContentLoaded', () => {
       // format error in both cases.
       if (!Number.isFinite(expiresAt) || (!forPendingRetry && expiresAt <= Date.now())) {
         if (shareExpiresHint) {
-          shareExpiresHint.textContent = '请选择今天或之后的到期日期';
+          shareExpiresHint.textContent = t('请选择今天或之后的到期日期');
           shareExpiresHint.className = 'field-hint error';
         }
-        const error = userFacingError('到期时间必须晚于当前时间');
+        const error = userFacingError(t('到期时间必须晚于当前时间'));
         error.focusTarget = shareExpiresInput;
         throw error;
       }
@@ -1107,9 +1107,9 @@ document.addEventListener('DOMContentLoaded', () => {
       resultUrl.href = url;
       resultUrl.dataset.originalUrl = url;
     }
-    if (resultPageTitle) resultPageTitle.textContent = data.title || '未命名分享';
+    if (resultPageTitle) resultPageTitle.textContent = data.title || t('未命名分享');
     if (resultType) resultType.textContent = typeLabels[data.codeType] || 'HTML';
-    if (resultAccess) resultAccess.textContent = data.isProtected ? '密码保护' : '持有链接可访问';
+    if (resultAccess) resultAccess.textContent = data.isProtected ? t('密码保护') : t('持有链接可访问');
     if (resultExpiry) {
       resultExpiry.textContent = data.expiresAt
         ? new Date(Number(data.expiresAt)).toLocaleString('zh-CN', {
@@ -1120,12 +1120,12 @@ document.addEventListener('DOMContentLoaded', () => {
           minute: '2-digit',
           hour12: false
         })
-        : '长期有效';
+        : t('长期有效');
     }
 
     hasPublishedResult = true;
     hideManualCopy();
-    if (resultEyebrow) resultEyebrow.textContent = '发布回执';
+    if (resultEyebrow) resultEyebrow.textContent = t('发布回执');
     showResultPassword(data.isProtected ? data.password : null);
     closePublishPreview(false, false);
 
@@ -1150,12 +1150,12 @@ document.addEventListener('DOMContentLoaded', () => {
         previewAbortController = new AbortController();
         isPreviewing = true;
         if (generateButton) generateButton.disabled = true;
-        setPublishState('busy', '正在生成安全预览…');
+        setPublishState('busy', t('正在生成安全预览…'));
         setButtonBusy(
           prepublishPreviewButton,
           true,
-          '生成预览中…',
-          '<i class="fas fa-eye mr-1" aria-hidden="true"></i>安全预览'
+          t('生成预览中…'),
+          '<i class="fas fa-eye mr-1" aria-hidden="true"></i>' + t('安全预览')
         );
 
         const response = await fetch('/api/pages/preview', {
@@ -1169,20 +1169,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (requestVersion !== previewRequestVersion) return;
 
         if (!response.ok || !data?.success) {
-          throw userFacingError(data?.error || '预览生成失败，请稍后重试');
+          throw userFacingError(data?.error || t('预览生成失败，请稍后重试'));
         }
 
         if (publishPreviewFrame) publishPreviewFrame.srcdoc = data.document;
         setOpenPreviewDocument(data.document);
         if (publishPreview) publishPreview.hidden = false;
-        setPublishState('success', '预览已更新，确认无误后即可发布');
+        setPublishState('success', t('预览已更新，确认无误后即可发布'));
         if (publishPreviewTitle) publishPreviewTitle.focus();
       } catch (error) {
         if (error.name === 'AbortError' || (requestVersion && requestVersion !== previewRequestVersion)) {
           return;
         }
         reportPublishError(
-          error.userFacing ? error.message : '预览生成失败，请稍后重试',
+          error.userFacing ? error.message : t('预览生成失败，请稍后重试'),
           error.focusTarget
         );
       } finally {
@@ -1192,8 +1192,8 @@ document.addEventListener('DOMContentLoaded', () => {
           setButtonBusy(
             prepublishPreviewButton,
             false,
-            '生成预览中…',
-            '<i class="fas fa-eye mr-1" aria-hidden="true"></i>安全预览'
+            t('生成预览中…'),
+            '<i class="fas fa-eye mr-1" aria-hidden="true"></i>' + t('安全预览')
           );
           if (generateButton && !isSubmitting) generateButton.disabled = false;
         }
@@ -1204,14 +1204,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (closePublishPreviewButton) {
     closePublishPreviewButton.addEventListener('click', () => {
       closePublishPreview();
-      setPublishState('idle', '预览已关闭，可以继续编辑或发布');
+      setPublishState('idle', t('预览已关闭，可以继续编辑或发布'));
     });
   }
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && publishPreview && !publishPreview.hidden) {
       closePublishPreview();
-      setPublishState('idle', '预览已关闭，可以继续编辑或发布');
+      setPublishState('idle', t('预览已关闭，可以继续编辑或发布'));
     }
   });
 
@@ -1241,7 +1241,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // A pending intent from another publish session: never claim its
         // identifier here. Show the explicit choice and send nothing.
         showOrphanChoice();
-        setPublishState('idle', '上次发布没确认成功，请先选重新发布或取消');
+        setPublishState('idle', t('上次发布没确认成功，请先选重新发布或取消'));
         return;
       }
 
@@ -1267,12 +1267,12 @@ document.addEventListener('DOMContentLoaded', () => {
       hideOrphanChoice();
       closePublishPreview(false);
       if (prepublishPreviewButton) prepublishPreviewButton.disabled = true;
-      setPublishState('busy', '正在发布并生成链接…');
+      setPublishState('busy', t('正在发布并生成链接…'));
       setButtonBusy(
         generateButton,
         true,
-        '发布中…',
-        '发布并生成链接'
+        t('发布中…'),
+        t('发布并生成链接')
       );
 
       const headers = jsonHeaders();
@@ -1291,27 +1291,27 @@ document.addEventListener('DOMContentLoaded', () => {
           // never succeed as-is. Retire it (the next click mints a fresh
           // intent) and say so plainly.
           clearPendingPublish();
-          throw userFacingError('这次发布与先前未确认的请求内容不同，已作为新发布处理；请再次点击发布');
+          throw userFacingError(t('这次发布与先前未确认的请求内容不同，已作为新发布处理；请再次点击发布'));
         }
         // Any other failure leaves the outcome unconfirmed from the
         // client's side, so the pending intent stays: the next click
         // retries with the same identifier and the server replays the
         // committed result if the create actually landed.
-        throw userFacingError(data?.error || '发布失败，请稍后重试');
+        throw userFacingError(data?.error || t('发布失败，请稍后重试'));
       }
 
       clearPendingPublish();
       showPublishedResult(data);
       if (submittedDraftVersion === draftVersion) {
-        setPublishState('success', data.replayed ? '已确认先前的发布结果，分享链接如下' : '发布成功，分享链接已生成');
+        setPublishState('success', data.replayed ? t('已确认先前的发布结果，分享链接如下') : t('发布成功，分享链接已生成'));
       } else {
-        if (resultEyebrow) resultEyebrow.textContent = '上次发布结果';
+        if (resultEyebrow) resultEyebrow.textContent = t('上次发布结果');
         if (resultSection) resultSection.dataset.status = 'previous';
-        setPublishState('idle', '发布已完成，但当前草稿随后有修改；下方链接对应提交时的内容');
+        setPublishState('idle', t('发布已完成，但当前草稿随后有修改；下方链接对应提交时的内容'));
       }
     } catch (error) {
       reportPublishError(
-        error.userFacing ? error.message : '发布失败，请稍后重试',
+        error.userFacing ? error.message : t('发布失败，请稍后重试'),
         error.focusTarget
       );
     } finally {
@@ -1319,8 +1319,8 @@ document.addEventListener('DOMContentLoaded', () => {
       setButtonBusy(
         generateButton,
         false,
-        '发布中…',
-        '发布并生成链接'
+        t('发布中…'),
+        t('发布并生成链接')
       );
       if (prepublishPreviewButton) prepublishPreviewButton.disabled = false;
     }
@@ -1343,7 +1343,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (orphanCancelButton) {
     orphanCancelButton.addEventListener('click', () => {
       hideOrphanChoice();
-      setPublishState('idle', '已取消，没有提交任何内容');
+      setPublishState('idle', t('已取消，没有提交任何内容'));
     });
   }
 
@@ -1359,10 +1359,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const url = resultUrl?.dataset.originalUrl;
       const password = generatedPassword?.textContent;
       // With a password, link alone is not enough to hand over: copy both.
-      const copied = await copyText(password && url ? `链接: ${url}\n密码: ${password}` : url);
+      const copied = await copyText(password && url ? t('链接: {url}\n密码: {password}', { url, password }) : url);
       if (copied) {
         flashCopied(copyButton);
-        Toast.success(password ? '链接和密码已复制到剪贴板' : '链接已复制到剪贴板');
+        Toast.success(password ? t('链接和密码已复制到剪贴板') : t('链接已复制到剪贴板'));
       }
     });
   }
@@ -1372,7 +1372,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const copied = await copyText(generatedPassword?.textContent);
       if (copied) {
         flashCopied(copyPasswordButton);
-        Toast.success('密码已复制到剪贴板');
+        Toast.success(t('密码已复制到剪贴板'));
       }
     });
   }

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN"<% if (typeof page !== 'undefined') { %> data-page="<%= page %>"<% } %>>
+<html lang="<%= lang %>"<% if (typeof page !== 'undefined') { %> data-page="<%= page %>"<% } %>>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title><%= typeof title !== 'undefined' ? title : 'QuickShare' %></title>
+  <title><%= typeof title !== 'undefined' ? t(title) : 'QuickShare' %></title>
   <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
     <meta name="csrf-token" content="<%= csrfToken %>">
   <% } %>
@@ -18,13 +18,17 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
   <script src="/js/preferences.js"></script>
+  <% if (lang === 'en') { %>
+    <script src="/js/messages-en.js"></script>
+  <% } %>
+  <script src="/js/i18n.js"></script>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="QuickShare">
 
-  <meta property="og:title" content="QuickShare | 粘贴代码，一键分享">
-  <meta property="og:description" content="粘贴 HTML / Markdown / SVG / Mermaid 代码，一键生成分享链接">
+  <meta property="og:title" content="<%= t('QuickShare | 粘贴代码，一键分享') %>">
+  <meta property="og:description" content="<%= t('粘贴 HTML / Markdown / SVG / Mermaid 代码，一键生成分享链接') %>">
   <meta property="og:type" content="website">
   <meta property="og:image" content="<%= socialImageUrl %>">
   <meta property="og:image:type" content="image/png">

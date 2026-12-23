@@ -356,7 +356,8 @@ function createViewRouter({ config, pageRepository, auth, publicUrls, parseSmall
         prepared = await prepareSandboxContent(
           page.html_content,
           page.code_type,
-          page.markdown_theme
+          page.markdown_theme,
+          res.locals.t
         );
       } finally {
         metrics.renderMs = performance.now() - renderStartedAt;
@@ -378,7 +379,8 @@ function createViewRouter({ config, pageRepository, auth, publicUrls, parseSmall
         description: page.description,
         pageUrl,
         socialImageUrl: socialImageUrl(req),
-        viewEventUrl
+        viewEventUrl,
+        t: res.locals.t
       }));
     } catch (error) {
       metrics.outcome = metrics.phase === 'database'

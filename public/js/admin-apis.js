@@ -81,7 +81,7 @@
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-          throw new Error(data.error || '轮换 API 密钥失败');
+          throw new Error(data.error || t('轮换 API 密钥失败'));
         }
 
         // The new secret is shown exactly once, in the same panel used for a
@@ -92,7 +92,7 @@
         });
         row.querySelector('.api-key-version').textContent = String(data.apiKey.credential_version || '');
         secretPanel.scrollIntoView({ block: 'center' });
-        Toast.success('API 密钥已轮换，请立即复制新密钥');
+        Toast.success(t('API 密钥已轮换，请立即复制新密钥'));
       }
     });
   }
@@ -114,13 +114,13 @@
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-          throw new Error(data.error || '删除 API 密钥失败');
+          throw new Error(data.error || t('删除 API 密钥失败'));
         }
 
         row.remove();
         document.querySelector('.api-grant-panel[data-api-key-id="' + id + '"]')?.remove();
         updateEmptyState();
-        Toast.success('API 密钥已删除');
+        Toast.success(t('API 密钥已删除'));
       }
     });
   }
@@ -152,13 +152,13 @@
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || '创建 API 密钥失败');
+        throw new Error(data.error || t('创建 API 密钥失败'));
       }
 
       showSecret(data.apiKey.secret);
       nameInput.value = '';
       addKeyRow(data.apiKey);
-      Toast.success('API 密钥已创建');
+      Toast.success(t('API 密钥已创建'));
     } catch (error) {
       Toast.error(error.message);
     } finally {
@@ -174,10 +174,10 @@
 
     try {
       await navigator.clipboard.writeText(secret);
-      Toast.success('API 密钥已复制');
+      Toast.success(t('API 密钥已复制'));
       if (copyButton && !copyButton.dataset.flashTimer) {
         const original = copyButton.textContent;
-        copyButton.textContent = '已复制';
+        copyButton.textContent = t('已复制');
         copyButton.classList.add('is-copied');
         copyButton.dataset.flashTimer = String(setTimeout(() => {
           copyButton.textContent = original;
@@ -191,7 +191,7 @@
       range.selectNodeContents(secretValue);
       selection.removeAllRanges();
       selection.addRange(range);
-      Toast.info('已选中密钥，请手动复制');
+      Toast.info(t('已选中密钥，请手动复制'));
     }
   });
 
@@ -210,7 +210,7 @@
       .filter(checkbox => checkbox.checked)
       .map(checkbox => checkbox.dataset.scope);
 
-    if (status) status.textContent = '保存中…';
+    if (status) status.textContent = t('保存中…');
 
     try {
       const response = await fetch('/admin/apis/keys/' + encodeURIComponent(id) + '/scopes', {
@@ -225,12 +225,12 @@
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || '保存授权范围失败');
+        throw new Error(data.error || t('保存授权范围失败'));
       }
 
-      if (status) status.textContent = '已保存';
+      if (status) status.textContent = t('已保存');
     } catch (error) {
-      if (status) status.textContent = '保存失败，请改动任意一项重试';
+      if (status) status.textContent = t('保存失败，请改动任意一项重试');
       Toast.error(error.message);
     }
   }
@@ -259,11 +259,11 @@
   function permissionLabel(permissions) {
     const labels = [];
 
-    if (permissions.read) labels.push('只读');
-    if (permissions.update) labels.push('编辑');
-    if (permissions.publish) labels.push('上下架');
+    if (permissions.read) labels.push(t('只读'));
+    if (permissions.update) labels.push(t('编辑'));
+    if (permissions.publish) labels.push(t('上下架'));
 
-    return labels.join('、') || '无';
+    return labels.join(t('、')) || t('无');
   }
 
   async function loadGrants(panel) {
@@ -279,7 +279,7 @@
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || '加载授权失败');
+        throw new Error(data.error || t('加载授权失败'));
       }
 
       list.replaceChildren();
@@ -287,7 +287,7 @@
       if (data.grants.length === 0) {
         const empty = document.createElement('li');
         empty.className = 'admin-muted';
-        empty.textContent = '暂无授权。';
+        empty.textContent = t('暂无授权。');
         list.appendChild(empty);
         return;
       }
@@ -295,15 +295,15 @@
       for (const grant of data.grants) {
         const item = document.createElement('li');
         const label = document.createElement('span');
-        label.textContent = (grant.shareTitle ? grant.shareTitle + '（' + grant.shareId + '）' : grant.shareId)
+        label.textContent = (grant.shareTitle ? grant.shareTitle + ' (' + grant.shareId + ')' : grant.shareId)
           + ' · ' + permissionLabel(grant.permissions)
-          + (grant.shareExists ? '' : ' · Share 已不存在');
+          + (grant.shareExists ? '' : ' · ' + t('Share 已不存在'));
         const revoke = document.createElement('button');
         revoke.type = 'button';
         revoke.className = 'cyber-btn cyber-btn-secondary api-grant-revoke-btn';
         revoke.dataset.shareId = grant.shareId;
         revoke.dataset.shareName = grant.shareTitle || grant.shareId;
-        revoke.textContent = '撤回';
+        revoke.textContent = t('撤回');
         item.append(label, revoke);
         list.appendChild(item);
       }
@@ -342,15 +342,15 @@
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || '授予权限失败');
+        throw new Error(data.error || t('授予权限失败'));
       }
 
       select.value = '';
       Toast.success(permissions.update
-        ? '已授予编辑权限（含读取）'
+        ? t('已授予编辑权限（含读取）')
         : permissions.publish
-          ? '已授予上下架权限（不含读取）'
-          : '已授予只读权限');
+          ? t('已授予上下架权限（不含读取）')
+          : t('已授予只读权限'));
       await loadGrants(panel);
     } catch (error) {
       Toast.error(error.message);
@@ -378,13 +378,13 @@
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || '保存自动编辑设置失败');
+        throw new Error(data.error || t('保存自动编辑设置失败'));
       }
 
       checkbox.checked = data.apiKey.auto_grant_new_share_edit === true;
       Toast.success(enabled
-        ? '已开启自动编辑：该密钥新建的 Share 将自动授予其读取+编辑权限'
-        : '已关闭自动编辑未来新建');
+        ? t('已开启自动编辑：该密钥新建的 Share 将自动授予其读取+编辑权限')
+        : t('已关闭自动编辑未来新建'));
     } catch (error) {
       // Never leave the checkbox showing a state the server refused.
       checkbox.checked = !enabled;
@@ -417,11 +417,11 @@
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-          throw new Error(data.error || '撤回授权失败');
+          throw new Error(data.error || t('撤回授权失败'));
         }
 
         await loadGrants(panel);
-        Toast.success('授权已撤回');
+        Toast.success(t('授权已撤回'));
       }
     });
   }

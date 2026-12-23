@@ -589,7 +589,7 @@ function renderSvg(content) {
  * @param {string} content - Mermaidu8bedu6cd5u7684u5185u5bb9
  * @returns {Promise<string>} - u6e32u67d3u540eu7684HTML
  */
-async function renderMermaid(content) {
+async function renderMermaid(content, t = (source) => source) {
   debugLog('[DEBUG] renderMermaid 被调用');
   debugLog(`[DEBUG] Mermaid 原始内容长度: ${content.length}`);
   debugLog(`[DEBUG] Mermaid 原始内容前100字符: ${content.substring(0, 100)}...`);
@@ -784,13 +784,13 @@ async function renderMermaid(content) {
       </head>
       <body>
         <div class="mermaid-container">
-          <button class="toggle-code-btn" onclick="toggleCode()">显示/隐藏代码</button>
+          <button class="toggle-code-btn" onclick="toggleCode()">${t('显示/隐藏代码')}</button>
           <pre class="mermaid-code"><code>${escapedMermaidCode}</code></pre>
           <div class="zoom-controls">
             <button onclick="zoomOut()">−</button>
             <span id="zoomLevel">100%</span>
             <button onclick="zoomIn()">+</button>
-            <button onclick="zoomReset()" style="width:auto;padding:0 8px;font-size:12px;">重置</button>
+            <button onclick="zoomReset()" style="width:auto;padding:0 8px;font-size:12px;">${t('重置')}</button>
           </div>
           <div class="mermaid-wrapper">
             <div class="mermaid">
@@ -962,7 +962,7 @@ function escapeHtml(unsafe) {
  * @param {string} contentType - u5185u5bb9u7c7bu578b
  * @returns {Promise<string>} - u6e32u67d3u540eu7684HTML
  */
-async function renderContent(content, contentType, theme) {
+async function renderContent(content, contentType, theme, t) {
   debugLog(`[DEBUG] renderContent 被调用，内容类型: ${contentType}`);
   debugLog(`[DEBUG] 内容长度: ${content.length} 字符`);
 
@@ -980,7 +980,7 @@ async function renderContent(content, contentType, theme) {
       return renderSvg(content);
     case CODE_TYPES.MERMAID:
       debugLog('[DEBUG] 使用 Mermaid 渲染器');
-      return await renderMermaid(content);
+      return await renderMermaid(content, t);
     default:
       debugLog(`[DEBUG] 使用默认渲染器 (Markdown)，因为内容类型 '${contentType}' 未知`);
       return await renderMarkdown(content, theme);

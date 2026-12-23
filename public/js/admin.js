@@ -128,10 +128,10 @@ function dashboardCsrfToken() {
         var data = await readJson(response);
 
         if (!response.ok || !data.success) {
-          throw new Error(data.error || '删除分享失败');
+          throw new Error(data.error || t('删除分享失败'));
         }
 
-        Toast.success('分享已删除');
+        Toast.success(t('分享已删除'));
         setTimeout(function () { window.location.reload(); }, 800);
       });
     });
@@ -153,7 +153,7 @@ function dashboardCsrfToken() {
     if (shareList) shareList.dataset.selecting = next ? 'true' : 'false';
     if (selectModeBtn) {
       selectModeBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
-      selectModeBtn.textContent = next ? '完成' : '选择';
+      selectModeBtn.textContent = next ? t('完成') : t('选择');
     }
     if (!next) {
       checkboxes.forEach(function (checkbox) { checkbox.checked = false; });
@@ -171,7 +171,7 @@ function dashboardCsrfToken() {
     if (!selectAll || !toolbar || !countSpan || !batchDeleteBtn) return;
 
     var count = selectedIds().length;
-    countSpan.textContent = '已选择 ' + count + ' 项';
+    countSpan.textContent = t('已选择 {count} 项', { count: count });
     batchDeleteBtn.disabled = count === 0;
     toolbar.hidden = !selecting;
     selectAll.checked = count > 0 && count === checkboxes.length;
@@ -205,7 +205,7 @@ function dashboardCsrfToken() {
       var ids = selectedIds();
       if (ids.length === 0) return;
 
-      openDeleteModal(ids.length + ' 个分享', async function () {
+      openDeleteModal(t('{count} 个分享', { count: ids.length }), async function () {
         var response = await fetch('/admin/pages/batch', {
           method: 'DELETE',
           headers: {
@@ -218,10 +218,10 @@ function dashboardCsrfToken() {
         var data = await readJson(response);
 
         if (!response.ok || !data.success) {
-          throw new Error(data.error || '批量删除失败');
+          throw new Error(data.error || t('批量删除失败'));
         }
 
-        Toast.success('已删除 ' + data.deleted + ' 个分享');
+        Toast.success(t('已删除 {count} 个分享', { count: data.deleted }));
         setTimeout(function () { window.location.reload(); }, 800);
       });
     });
@@ -405,28 +405,28 @@ function dashboardCsrfToken() {
 
           if (response.status === 412) {
             clearIntent(pageId);
-            Toast.error('访问策略已被更新，正在刷新最新状态');
+            Toast.error(t('访问策略已被更新，正在刷新最新状态'));
             setTimeout(function () { window.location.reload(); }, 800);
             return;
           }
 
           if (!response.ok || !data.success) {
-            throw new Error(data.error || '更新发布状态失败');
+            throw new Error(data.error || t('更新发布状态失败'));
           }
 
           clearIntent(pageId);
 
           if (data.unchanged) {
-            Toast.success('已是该状态，未做变更');
+            Toast.success(t('已是该状态，未做变更'));
           } else if (data.published) {
-            Toast.success('已重新发布，公开链接恢复访问');
+            Toast.success(t('已重新发布，公开链接恢复访问'));
           } else {
-            Toast.success('已下架，公开链接将返回 404');
+            Toast.success(t('已下架，公开链接将返回 404'));
           }
 
           setTimeout(function () { window.location.reload(); }, 800);
         } catch (error) {
-          Toast.error(error.message || '更新发布状态失败');
+          Toast.error(error.message || t('更新发布状态失败'));
           button.disabled = false;
         }
       });

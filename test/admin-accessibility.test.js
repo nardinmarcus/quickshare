@@ -322,5 +322,5 @@ test('custom password inputs never silently truncate with maxlength', () => {
   assert.doesNotMatch(inputTagFor(detail, 'edit-password'), /maxlength/);
 
   // The homepage hint states the length rule up front, not only in errors.
-  assert.match(homepage, /id="custom-password-hint"[^>]*>4–12 位，仅可包含英文字母、数字及/);
+  assert.match(homepage, /id="custom-password-hint"[^>]*><%= t\('4–12 位，仅可包含英文字母、数字及/);
 });

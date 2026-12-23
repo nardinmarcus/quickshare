@@ -132,7 +132,7 @@ test('detail page copies link and password in one action and folds history guida
   assert.match(detail.text, /查看、比较或恢复某个旧版本；恢复只改内容，不动密码与有效期。/);
   assert.match(detail.text, /<details class="disclosure">/);
   assert.match(script.text, /copyPublicLinkBtn\.addEventListener/);
-  assert.match(script.text, /链接: \$\{url\}\\n密码: \$\{password\}/);
+  assert.match(script.text, /链接: \{url\}\\n密码: \{password\}/);
 });
 
 test('audit log labels actions in Chinese and keeps the raw code in the title', async () => {

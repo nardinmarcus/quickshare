@@ -147,7 +147,7 @@ function createAdminRouter({ config, pageRepository, auth, publicUrls, shareOps,
         kind: 'manifest',
         includesContent: false,
         restorable: false,
-        notice: '清单导出仅包含分享元信息，不包含正文、密码材料、站点设置或审计记录，不能独立用于恢复。完整备份请使用数据库备份脚本（见 docs/backup-restore.md）。',
+        notice: res.locals.t('清单导出仅包含分享元信息，不包含正文、密码材料、站点设置或审计记录，不能独立用于恢复。完整备份请使用数据库备份脚本（见 docs/backup-restore.md）。'),
         exportedAt: Date.now(),
         total: exportData.length,
         pages: exportData
@@ -537,7 +537,8 @@ function createAdminRouter({ config, pageRepository, auth, publicUrls, shareOps,
       const prepared = await prepareSandboxContent(
         snapshot.html_content,
         snapshot.code_type,
-        snapshot.markdown_theme
+        snapshot.markdown_theme,
+        res.locals.t
       );
 
       setPrivateNoStore(res);
@@ -546,7 +547,8 @@ function createAdminRouter({ config, pageRepository, auth, publicUrls, shareOps,
         description: snapshot.description,
         pageUrl: null,
         socialImageUrl: socialImageUrl(req),
-        viewEventUrl: null
+        viewEventUrl: null,
+        t: res.locals.t
       }));
     } catch (error) {
       console.error('Admin revision preview failed:', error);

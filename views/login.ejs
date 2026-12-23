@@ -5,26 +5,26 @@
     <div class="title-container">
       <h1 class="app-title">QuickShare</h1>
     </div>
-    <p class="app-description"><%= typeof loginDescription !== 'undefined' ? loginDescription : '粘贴代码，一键分享' %></p>
+    <p class="app-description"><%= typeof loginDescription !== 'undefined' ? t(loginDescription) : t('粘贴代码，一键分享') %></p>
   </header>
 
   <div class="gate">
-    <h2 class="gate-title"><%= typeof heading !== 'undefined' ? heading : '请输入访问密码' %></h2>
+    <h2 class="gate-title"><%= typeof heading !== 'undefined' ? t(heading) : t('请输入访问密码') %></h2>
 
     <% if (error) { %>
-      <p id="login-error" class="gate-error" role="alert"><%= error %></p>
+      <p id="login-error" class="gate-error" role="alert"><%= t(error) %></p>
     <% } %>
 
     <form action="<%= typeof formAction !== 'undefined' ? formAction : '/login' %>" method="post" class="gate-form">
-      <label class="sr-only" for="password-input"><%= typeof heading !== 'undefined' ? heading : '访问密码' %></label>
+      <label class="sr-only" for="password-input"><%= typeof heading !== 'undefined' ? t(heading) : t('访问密码') %></label>
       <div class="gate-password">
-        <input type="password" name="password" id="password-input" placeholder="<%= typeof inputPlaceholder !== 'undefined' ? inputPlaceholder : '请输入访问密码...' %>" required autofocus autocomplete="current-password" aria-invalid="<%= error ? 'true' : 'false' %>" <% if (error) { %>aria-describedby="login-error"<% } %>>
-        <button type="button" id="toggle-password" class="icon-btn" aria-label="显示密码">
+        <input type="password" name="password" id="password-input" placeholder="<%= typeof inputPlaceholder !== 'undefined' ? t(inputPlaceholder) : t('请输入访问密码...') %>" required autofocus autocomplete="current-password" aria-invalid="<%= error ? 'true' : 'false' %>" <% if (error) { %>aria-describedby="login-error"<% } %>>
+        <button type="button" id="toggle-password" class="icon-btn" aria-label="<%= t('显示密码') %>">
           <i class="fas fa-eye" aria-hidden="true"></i>
         </button>
       </div>
       <button type="submit" class="submit-btn">
-        <span>登录</span>
+        <span><%= t('登录') %></span>
         <i class="fas fa-arrow-right" aria-hidden="true"></i>
       </button>
     </form>

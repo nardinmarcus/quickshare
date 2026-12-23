@@ -11,7 +11,7 @@ window.Toast = (function () {
     region = document.createElement('div');
     region.className = 'toast-region';
     region.setAttribute('role', 'region');
-    region.setAttribute('aria-label', '通知');
+    region.setAttribute('aria-label', t('通知'));
     document.body.appendChild(region);
     return region;
   }
@@ -41,7 +41,7 @@ window.Toast = (function () {
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'icon-btn';
-    close.setAttribute('aria-label', '关闭通知');
+    close.setAttribute('aria-label', t('关闭通知'));
     close.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
     close.addEventListener('click', function () { dismiss(toast); });
 

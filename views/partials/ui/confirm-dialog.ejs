@@ -12,7 +12,7 @@
     <ui-alert-dialog-description><%= questionBefore %><% if (questionAfter !== undefined) { %><strong id="<%= id %>-target"></strong><%= questionAfter %><% } %><% if (locals.warning) { %><span class="dialog-warning"><%= warning %></span><% } %></ui-alert-dialog-description>
     <p id="<%= id %>-status" class="dialog-status" role="status" aria-live="polite" aria-atomic="true"></p>
     <div class="dialog-actions">
-      <ui-alert-dialog-close><button type="button" class="cyber-btn cyber-btn-secondary">取消</button></ui-alert-dialog-close>
+      <ui-alert-dialog-close><button type="button" class="cyber-btn cyber-btn-secondary"><%= t('取消') %></button></ui-alert-dialog-close>
       <ui-alert-dialog-close id="<%= id %>-confirm" value="confirm" action><button type="button" class="cyber-btn<%= isDanger ? ' cyber-btn-danger' : '' %>"><%= confirmLabel %></button></ui-alert-dialog-close>
     </div>
   </ui-alert-dialog-content>

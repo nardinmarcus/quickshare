@@ -1,11 +1,20 @@
-<%# 页脚：站点偏好（外观）与署名。偏好的读写在 public/js/preferences.js；credit 传 false 时不显示署名。 %><footer class="app-footer">
+<%# 页脚：站点偏好（外观、语言）与署名。偏好的读写在 public/js/preferences.js；credit 传 false 时不显示署名。 %><footer class="app-footer">
   <div class="preferences">
     <span class="select preference">
       <i class="fas fa-adjust" aria-hidden="true"></i>
-      <select data-preference="theme" aria-label="外观">
-        <option value="system">跟随系统</option>
-        <option value="light">浅色</option>
-        <option value="dark">深色</option>
+      <select data-preference="theme" aria-label="<%= t('外观') %>">
+        <option value="system"><%= t('跟随系统') %></option>
+        <option value="light"><%= t('浅色') %></option>
+        <option value="dark"><%= t('深色') %></option>
+      </select>
+      <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </span>
+    <span class="select preference">
+      <i class="fas fa-globe" aria-hidden="true"></i>
+      <select data-preference="lang" aria-label="<%= t('语言') %>">
+        <% [['zh-CN', '中文'], ['en', 'English']].forEach(([value, label]) => { %>
+          <option value="<%= value %>" lang="<%= value %>"<% if (value === lang) { %> selected<% } %>><%= label %></option>
+        <% }) %>
       </select>
       <i class="fas fa-chevron-down" aria-hidden="true"></i>
     </span>

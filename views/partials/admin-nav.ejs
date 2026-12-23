@@ -1,15 +1,15 @@
 <div class="admin-nav-wrap">
   <a class="admin-brand" href="/admin/pages">QuickShare</a>
-  <nav class="segmented admin-nav" aria-label="管理后台">
-    <% [['stats', '统计'], ['pages', '分享'], ['apis', 'API'], ['audit', '审计']].forEach(([id, label]) => { %>
+  <nav class="segmented admin-nav" aria-label="<%= t('管理后台') %>">
+    <% [['stats', t('统计')], ['pages', t('分享')], ['apis', 'API'], ['audit', t('审计')]].forEach(([id, label]) => { %>
       <a href="/admin/<%= id %>" data-nav-id="<%= id %>"<% if (current === id) { %> aria-current="page"<% } %>><%= label %></a>
     <% }) %>
   </nav>
   <div class="admin-nav-end">
-    <p class="admin-time-zone-note">所有时间均为北京时间</p>
+    <p class="admin-time-zone-note"><%= t('所有时间均为北京时间') %></p>
     <a class="cyber-btn cyber-btn-secondary" href="/" data-nav-id="create">
       <i class="fas fa-plus" aria-hidden="true"></i>
-      <span>新建</span>
+      <span><%= t('新建') %></span>
     </a>
   </div>
 </div>

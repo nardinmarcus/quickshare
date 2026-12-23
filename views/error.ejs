@@ -7,11 +7,11 @@
 
   <div class="gate">
     <span class="gate-icon"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i></span>
-    <h2 class="gate-title"><%= title %></h2>
-    <p class="gate-text"><%= message %></p>
+    <h2 class="gate-title"><%= t(title) %></h2>
+    <p class="gate-text"><%= t(message) %></p>
     <a href="/" class="cyber-btn cyber-btn-secondary">
       <i class="fas fa-arrow-left" aria-hidden="true"></i>
-      <span>返回首页</span>
+      <span><%= t('返回首页') %></span>
     </a>
   </div>
 

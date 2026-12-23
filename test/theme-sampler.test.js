@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createTranslator } = require('../public/js/i18n');
 
 process.env.NODE_ENV = 'test';
 process.env.AUTH_ENABLED = 'false';
@@ -201,7 +202,7 @@ test('Sampler rendering failure exposes an inline status without disabling theme
   const fetch = async () => ({ ok: false, status: 404, text: async () => '' });
 
   assert.match(homepage.text, /data-theme-sampler-status[^>]+role="status"[^>]*>样例暂不可用</);
-  vm.runInNewContext(script, { document, fetch, window });
+  vm.runInNewContext(script, { document, fetch, window, t: createTranslator() });
   exposeRoot = true;
   const updatePromise = window.ThemeSampler.updateForSelect(select);
 

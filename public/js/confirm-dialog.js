@@ -23,7 +23,7 @@ window.ConfirmDialog = (function () {
         state.done = true;
       }, function (error) {
         status.classList.add('is-error');
-        status.textContent = error.message || '操作失败，请重试或取消。';
+        status.textContent = error.message || t('操作失败，请重试或取消。');
         throw error;
       }));
     });

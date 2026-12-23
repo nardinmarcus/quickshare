@@ -15,10 +15,10 @@
 
     control.dataset.isFavorite = String(isFavorite);
     control.setAttribute('aria-pressed', String(isFavorite));
-    control.setAttribute('aria-label', isFavorite ? '取消收藏 ' + title : '收藏分享 ' + title);
+    control.setAttribute('aria-label', t(isFavorite ? '取消收藏 {name}' : '收藏分享 {name}', { name: title }));
     icon.classList.toggle('fas', isFavorite);
     icon.classList.toggle('far', !isFavorite);
-    label.textContent = isFavorite ? '取消收藏' : '收藏';
+    label.textContent = isFavorite ? t('取消收藏') : t('收藏');
   }
 
   async function toggleFavorite(control) {
@@ -38,21 +38,21 @@
         },
         body: JSON.stringify({ isFavorite: targetState })
       }).catch(function () {
-        throw new Error('网络连接失败，请重试');
+        throw new Error(t('网络连接失败，请重试'));
       });
       var data = await response.json();
 
       if (!response.ok || !data.success || typeof data.isFavorite !== 'boolean') {
-        throw new Error(data.error || '更新收藏状态失败');
+        throw new Error(data.error || t('更新收藏状态失败'));
       }
 
       renderState(control, data.isFavorite);
-      Toast.success(data.isFavorite ? '已收藏' : '已取消收藏');
+      Toast.success(data.isFavorite ? t('已收藏') : t('已取消收藏'));
       if (!data.isFavorite && control.dataset.refreshUrl) {
         window.location.assign(control.dataset.refreshUrl);
       }
     } catch (error) {
-      Toast.error(error.message || '更新收藏状态失败');
+      Toast.error(error.message || t('更新收藏状态失败'));
     } finally {
       control.disabled = false;
       control.setAttribute('aria-busy', 'false');
