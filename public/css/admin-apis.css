@@ -1,0 +1,175 @@
+/* API 管理：密钥、授权、接口说明 */
+
+.key-secret {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.key-secret p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.input-row > code {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--panel-inner-radius);
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.admin-body .notice {
+  margin-top: calc(var(--space-8) * -1);
+}
+
+/* ----- 密钥表 ----- */
+.api-key-prefix {
+  color: var(--muted);
+  font: 400 13px/24px var(--font-mono);
+}
+
+.api-key-scopes {
+  width: 100%;
+}
+
+.admin-table td.api-key-scopes {
+  white-space: normal;
+}
+
+.scope-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.api-scope-status {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.key-actions {
+  display: flex;
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0;
+}
+
+/* ----- 授权 ----- */
+.grant-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.api-grant-panel h3 code {
+  margin-inline-start: var(--space-1);
+}
+
+.api-grant-list {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  font-size: 14px;
+}
+
+.api-grant-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.api-grant-panel .check {
+  color: var(--muted);
+}
+
+/* ----- 接口说明 ----- */
+.doc-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+
+.doc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.doc :is(h2, h3, dt) {
+  color: var(--ink);
+}
+
+.doc :is(h3, h2 ~ h2) {
+  margin-top: var(--space-3);
+}
+
+.doc h2 .badge {
+  margin-inline-end: var(--space-2);
+  vertical-align: 2px;
+}
+
+.doc code {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.doc :is(p, dd) code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--fill);
+}
+
+.doc h2 code {
+  font-size: 16px;
+}
+
+.doc dl {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.doc dl > div {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: var(--space-1) var(--space-6);
+}
+
+.doc dt code {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.doc dt span {
+  margin-inline-start: var(--space-1);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .doc dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .key-actions {
+    margin: 0 0 0 calc(var(--space-2) * -1);
+  }
+}
+
+@media (max-width: 640px) {
+  .key-form .input-row,
+  .api-grant-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .key-form .input-row > input,
+  .api-grant-form > .select {
+    flex: none;
+  }
+}

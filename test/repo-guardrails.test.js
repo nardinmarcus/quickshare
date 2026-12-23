@@ -88,40 +88,15 @@ test('retired UI themes, web fonts and Font Awesome stay removed', () => {
     'One visual system only (monochrome single column). Icons are the .fa-* mask icons inside styles.css; no web fonts, no UI_THEME.');
 });
 
-// styles.css = `@layer legacy { … }` (old rules, shrink-only) + an unlayered tail
-// (pages not migrated yet). New rules go in ui.css (components) or a page stylesheet.
-const LEGACY_LAYER_MAX_BYTES = 54_011;
-
-function splitStyles() {
-  const css = read(path.join('public', 'css', 'styles.css'));
-  const start = css.indexOf('@layer legacy {');
-  assert.ok(start > 0, 'styles.css must keep its `@layer legacy {` block');
-  let depth = 0;
-  let end = -1;
-  for (let i = start; i < css.length; i += 1) {
-    if (css[i] === '{') depth += 1;
-    if (css[i] === '}') { depth -= 1; if (depth === 0) { end = i; break; } }
-  }
-  return { legacy: css.slice(start, end + 1), tail: css.slice(end + 1) };
-}
-
-test('the legacy CSS layer only shrinks', () => {
-  const { legacy } = splitStyles();
-  const size = Buffer.byteLength(legacy);
-  assert.ok(size <= LEGACY_LAYER_MAX_BYTES,
-    `@layer legacy grew to ${size} bytes (max ${LEGACY_LAYER_MAX_BYTES}). Write new rules in ui.css or a page stylesheet.`);
-});
-
-test('the unlayered CSS tail draws no lines, shadows or gradients and uses tokens', () => {
-  const { tail } = splitStyles();
-  const decls = tail.replace(/\/\*[\s\S]*?\*\//g, '');
-  const lines = decls.match(/(^|[;{\s])(border(-top|-right|-bottom|-left)?|box-shadow|text-shadow)\s*:[^;}]*/g) || [];
-  const drawn = lines.filter(d => !/:\s*(none|0|0px|transparent)\s*(!important)?\s*$/i.test(d.trim()));
-  assert.deepEqual(drawn, [], 'No borders, dividers or shadows; layer with bg/fill/fill-strong instead.');
-  assert.doesNotMatch(decls, /gradient\(/i, 'No gradients');
-  const rawColors = decls.match(/#[0-9a-f]{3,8}\b/gi) || [];
-  assert.ok(rawColors.length <= 2,
-    `Use var(--bg|--fill|--fill-strong|--ink|--muted|--on-ink|--danger) instead of raw colours (found ${rawColors.join(', ')})`);
+// styles.css is the base sheet: reset, typography and icons. Shared-page HTML
+// fragments load it too, so component and page rules must live elsewhere.
+test('styles.css holds only element rules, helpers and icons', () => {
+  const css = read(path.join('public', 'css', 'styles.css')).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.deepEqual(css.match(/@layer [\w, ]+/g), ['@layer reset '], 'Only the reset is layered; the legacy layer is gone.');
+  assert.match(read(TOKENS_CSS), /@layer reset, components;/, 'The reset must sit below the UI SDK defaults.');
+  const classes = new Set([...css.replace(/url\([^)]*\)/g, '').matchAll(/\.([a-z][\w-]*)/g)].map(m => m[1]));
+  const extra = [...classes].filter(c => !/^(fa[srb]|fa-[a-z-]+|sr-only|hidden|app-container)$/.test(c));
+  assert.deepEqual(extra, [], 'Components go in ui.css, layout goes in the page stylesheet.');
 });
 
 // tokens.css is the only place design tokens are defined; every other stylesheet
@@ -140,13 +115,16 @@ test('design tokens are defined only in tokens.css', () => {
 });
 
 test('component and page stylesheets use tokens, the 4px grid and one shadow', () => {
-  for (const file of ['ui.css', 'home.css', 'share-list.css', 'gate.css'].map(f => path.join('public', 'css', f))) {
-    const css = stripComments(read(file));
+  const sheets = listFiles(path.join('public', 'css'), '.css')
+    .filter(f => f !== TOKENS_CSS && !path.basename(f).startsWith('markdown-'));
+  assert.ok(sheets.length >= 9);
+  for (const file of sheets) {
+    const css = stripComments(read(file)).replace(/url\([^)]*\)/g, '');
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(|gradient\(/i, `${file}: use colour tokens`);
 
     const decls = [...css.matchAll(/(?:^|[;{])\s*([a-z-]+)\s*:\s*([^;{}]+)/gi)].map(([, prop, value]) => [prop, value.trim()]);
     const lines = decls.filter(([prop, value]) =>
-      /^border(-(top|right|bottom|left|inline|block)(-(start|end))?)?$/.test(prop) && !/^(none|0)$/.test(value));
+      /^border(-(top|right|bottom|left|inline|block)(-(start|end))?)?$/.test(prop) && !/^(none|0)( !important)?$/.test(value));
     assert.deepEqual(lines, [], `${file}: no borders or dividers; layer with bg/fill/fill-strong`);
 
     const shadows = decls.filter(([prop, value]) =>

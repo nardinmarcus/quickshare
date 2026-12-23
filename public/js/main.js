@@ -1,38 +1,6 @@
 // QuickShare main JavaScript file.
 // Handles user interactions and application behavior.
 
-// 错误提示功能
-function showErrorToast(message) {
-  const errorToast = document.getElementById('error-toast');
-  const errorMessage = document.getElementById('error-message');
-  if (errorToast && errorMessage) {
-    errorMessage.textContent = message;
-    errorToast.classList.add('show');
-    
-    setTimeout(() => {
-      errorToast.classList.remove('show');
-    }, 3000);
-  } else {
-    console.error('错误提示元素不存在:', message);
-  }
-}
-
-// 成功提示功能
-function showSuccessToast(message) {
-  const successToast = document.getElementById('success-toast');
-  const successMessage = document.getElementById('success-message');
-  if (successToast && successMessage) {
-    successMessage.textContent = message;
-    successToast.classList.add('show');
-    
-    setTimeout(() => {
-      successToast.classList.remove('show');
-    }, 3000);
-  } else {
-    console.error('成功提示元素不存在:', message);
-  }
-}
-
 // 使用延迟加载确保所有元素已经完全渲染好
 document.addEventListener('DOMContentLoaded', () => {
   console.log('DOM完全加载，初始化应用...');
@@ -249,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       const allowedExts = ['.html', '.htm', '.md', '.markdown', '.svg', '.mmd', '.mermaid'];
       if (!allowedExts.some(ext => file.name.toLowerCase().endsWith(ext))) {
-        showErrorToast('请上传 HTML / Markdown / SVG / Mermaid 文件');
+        Toast.error('请上传 HTML / Markdown / SVG / Mermaid 文件');
         return;
       }
       
@@ -289,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // 同步到高亮区域
       syncToTextarea();
       // 显示成功提示
-      showSuccessToast('内容已清除');
+      Toast.success('内容已清除');
     });
   }
   
@@ -392,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
       manualCopyOutput.focus();
       manualCopyOutput.select();
     }
-    showErrorToast('自动复制失败，请从下方文本框手动复制');
+    Toast.error('自动复制失败，请从下方文本框手动复制');
     return false;
   }
 
@@ -1341,7 +1309,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resultSection) resultSection.dataset.status = 'previous';
         setPublishState('idle', '发布已完成，但当前草稿随后有修改；下方链接对应提交时的内容');
       }
-      showSuccessToast('发布成功');
     } catch (error) {
       reportPublishError(
         error.userFacing ? error.message : '发布失败，请稍后重试',
@@ -1395,7 +1362,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const copied = await copyText(password && url ? `链接: ${url}\n密码: ${password}` : url);
       if (copied) {
         flashCopied(copyButton);
-        showSuccessToast(password ? '链接和密码已复制到剪贴板' : '链接已复制到剪贴板');
+        Toast.success(password ? '链接和密码已复制到剪贴板' : '链接已复制到剪贴板');
       }
     });
   }
@@ -1405,7 +1372,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const copied = await copyText(generatedPassword?.textContent);
       if (copied) {
         flashCopied(copyPasswordButton);
-        showSuccessToast('密码已复制到剪贴板');
+        Toast.success('密码已复制到剪贴板');
       }
     });
   }

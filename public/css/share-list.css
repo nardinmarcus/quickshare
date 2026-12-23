@@ -1,6 +1,6 @@
 /* =====================================================================
    分享列表页（/admin/pages）。取值只来自 tokens.css，共用控件在 ui.css。
-   断点只有两个：860px（导航换行，在 styles.css）、640px（窄屏布局）。
+   断点只有两个：860px（导航换行，在 admin.css）、640px（窄屏布局）。
    ===================================================================== */
 
 html {
@@ -292,9 +292,8 @@ html {
   display: none;
 }
 
-.admin-inline-form {
+.share-row .admin-inline-form {
   display: block;
-  margin: 0;
 }
 
 @media (hover: hover) {
@@ -409,6 +408,11 @@ html {
 
 .batch-toolbar .cyber-btn-danger {
   color: var(--danger);
+}
+
+/* 批量操作条在底部时，提示条让到它上方 */
+body:has(.batch-toolbar:not([hidden])) .toast-region {
+  bottom: calc(var(--space-18) + var(--space-6) + env(safe-area-inset-bottom));
 }
 
 /* ----- 翻页 ----- */

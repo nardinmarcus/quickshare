@@ -4,11 +4,11 @@
    分三层：
    1. 基础值   颜色、4px 间距、圆角、字体、动效、层级
    2. 组件语义 悬浮层、对话框、抽屉等复用的取值
-   3. 映射     --ui-* 交给 UI SDK；旧变量名留给还没迁移的 legacy 样式
+   3. 映射     --ui-* 交给 UI SDK
    ===================================================================== */
 
-/* 层的先后只在这里声明：UI SDK 的默认外观（components）高于 legacy，低于所有不分层的规则。 */
-@layer legacy, components;
+/* 层的先后只在这里声明：清零最低，其上是 UI SDK 的默认外观；我们自己的规则都不分层。 */
+@layer reset, components;
 
 :root {
   /* 深浅色只由 color-scheme 决定：默认跟随系统，data-theme 可以强制其一。 */
@@ -23,6 +23,9 @@
   --on-ink: light-dark(#ffffff, #0b0b0b);
   --danger: light-dark(#b3261e, #ff8a80);
   --paper: #ffffff;
+  /* 版本差异：唯一用到红绿的地方，行首另有 + − 符号 */
+  --diff-added: light-dark(#dff3e4, #16351f);
+  --diff-removed: light-dark(#fbe3e1, #43201d);
   --scrim: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.6));
 
   /* 间距：4px 的倍数，编号即倍数 */
@@ -93,7 +96,7 @@
   --sheet-radius: var(--radius-xl);
   --sheet-inset: var(--space-2);
 
-  /* ----- 3a. UI SDK 映射 ----- */
+  /* ----- 3. UI SDK 映射 ----- */
   --ui-background: var(--float-bg);
   --ui-foreground: var(--ink);
   --ui-muted: var(--fill-strong);
@@ -114,49 +117,6 @@
   --ui-line-height: 1.5;
   --ui-font-sans: var(--font-ui);
   --ui-font-mono: var(--font-mono);
-
-  /* ----- 3b. 旧变量名：只减不增，legacy 规则删完后一起删除 ----- */
-  --transition-fast: 0.12s ease;
-  --transition-normal: 0.2s ease;
-  --transition-slow: 0.2s ease;
-  --easing-bounce: cubic-bezier(0.2, 0, 0, 1);
-  --ink-rgb: 17, 17, 17;
-  --bg-primary-rgb: 255, 255, 255;
-  --primary: var(--ink);
-  --primary-rgb: var(--ink-rgb);
-  --primary-dark: var(--ink);
-  --primary-light: var(--ink);
-  --primary-foreground: var(--on-ink);
-  --secondary: var(--muted);
-  --accent: var(--ink);
-  --accent-rgb: var(--ink-rgb);
-  --accent-foreground: var(--on-ink);
-  --dark: var(--bg);
-  --light: var(--ink);
-  --bg-main: var(--bg);
-  --bg-input: var(--fill);
-  --bg-secondary: var(--fill);
-  --surface-raised: var(--bg);
-  --surface-subtle: var(--fill);
-  --surface-hover: var(--fill-strong);
-  --divider-color: transparent;
-  --control-border: transparent;
-  --text-primary: var(--ink);
-  --text-secondary: var(--muted);
-  --border-color: transparent;
-  --gradient-bg: var(--bg);
-  --card-shadow: none;
-  --button-hover: var(--fill-strong);
-  --result-bg: var(--fill);
-  --file-drop-bg: var(--fill);
-  --error-bg: var(--fill);
-  --error-border: var(--danger);
-  --error-text: var(--danger);
-  --success-color: var(--ink);
-  --success-color-rgb: var(--ink-rgb);
-  --error-color: var(--danger);
-  --text: var(--ink);
-  --bg-card: var(--bg);
 }
 
 /* 悬浮层底色在深色下比页面亮一档，里面的控件底色跟着再抬一档，否则会和底色融在一起。 */
@@ -171,17 +131,4 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-}
-
-/* 仅供 legacy 的 rgba(var(--x-rgb), a) 使用：light-dark() 给不了三元组，只能写两遍。 */
-[data-theme="dark"] {
-  --ink-rgb: 243, 243, 243;
-  --bg-primary-rgb: 11, 11, 11;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ink-rgb: 243, 243, 243;
-    --bg-primary-rgb: 11, 11, 11;
-  }
 }

@@ -21,22 +21,13 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: none;
-  transform: none;
+  user-select: none;
   transition:
-    background-color var(--motion-fast) var(--motion-easing),
-    opacity var(--motion-fast) var(--motion-easing);
+    background-color var(--motion-fast) var(--ease-enter),
+    opacity var(--motion-fast) var(--ease-enter),
+    scale var(--motion-fast) var(--ease-enter);
 }
 
-.cyber-btn:is(:hover, :active),
-.submit-btn:hover {
-  background: var(--ink);
-  color: var(--on-ink);
-  border: 0;
-  box-shadow: none;
-  transform: none;
-  opacity: 0.86;
-}
 
 .cyber-btn i {
   margin: 0;
@@ -46,28 +37,15 @@
   padding: 0 var(--space-6);
 }
 
-.cyber-btn-secondary,
-.cyber-btn-secondary:active {
+.cyber-btn-secondary {
   background: var(--fill);
   color: var(--ink);
   font-weight: 500;
 }
 
-.cyber-btn-secondary:hover {
-  background: var(--fill-strong);
-  color: var(--ink);
-  opacity: 1;
-}
-
-.cyber-btn-danger,
-.cyber-btn-danger:hover {
+.cyber-btn-danger {
   background: var(--fill);
   color: var(--danger);
-}
-
-.cyber-btn-danger:hover {
-  background: var(--fill-strong);
-  opacity: 1;
 }
 
 .cyber-btn:disabled,
@@ -80,6 +58,28 @@
 
 .cyber-btn.disabled {
   pointer-events: none;
+}
+
+/* 按下：主按钮变淡，次按钮加深，都轻微收缩。悬停只给有鼠标的设备。 */
+:is(.cyber-btn, .submit-btn):active:not(:disabled) {
+  opacity: 0.86;
+  scale: 0.98;
+}
+
+:is(.cyber-btn-secondary, .cyber-btn-danger):active:not(:disabled) {
+  background: var(--fill-strong);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  :is(.cyber-btn, .submit-btn):hover:not(:disabled) {
+    opacity: 0.86;
+  }
+
+  :is(.cyber-btn-secondary, .cyber-btn-danger):hover:not(:disabled) {
+    background: var(--fill-strong);
+    opacity: 1;
+  }
 }
 
 /* 句子里的文字按钮 */
@@ -170,6 +170,7 @@ input:is([type="checkbox"], [type="radio"]) {
   accent-color: var(--ink);
   width: 16px;
   height: 16px;
+  cursor: pointer;
 }
 
 .field-hint {
@@ -177,9 +178,112 @@ input:is([type="checkbox"], [type="radio"]) {
   color: var(--muted);
 }
 
-.field-hint.error,
-.admin-modal-warning {
+.field-hint.error {
   color: var(--danger);
+}
+
+/* 标签、控件、提示为一组 */
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.field > label:not(.switch) {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.field-hint:empty {
+  display: none;
+}
+
+/* 输入框与紧跟的按钮排成一行，窄屏换行 */
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.input-row > :is(input, .select, code) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 开关：轨道 40×24，滑块 16，四周 4 */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-touch);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.switch-track {
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--fill-strong);
+  transition: background-color var(--motion-normal) var(--motion-easing);
+}
+
+.switch-track::after {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  transition:
+    background-color var(--motion-normal) var(--motion-easing),
+    translate var(--motion-normal) var(--motion-easing);
+}
+
+.switch input:checked + .switch-track {
+  background: var(--ink);
+}
+
+.switch input:checked + .switch-track::after {
+  background: var(--on-ink);
+  translate: 16px 0;
+}
+
+.switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.switch:has(input:disabled) {
+  opacity: 0.4;
+  cursor: wait;
+}
+
+/* 勾选项：文字也可点 */
+.check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  margin: var(--space-1) 0;
 }
 
 /* ----- 填充面板：编辑区、设置、预览、回执共用一种盒子 ----- */
@@ -199,12 +303,22 @@ input:is([type="checkbox"], [type="radio"]) {
   background: var(--bg);
 }
 
-.panel :is(.segmented, .cyber-btn-secondary) {
+.panel :is(.segmented, .cyber-btn-secondary, .cyber-btn-danger) {
   background: var(--bg);
 }
 
-.panel .cyber-btn-secondary:hover {
+.panel > p:empty {
+  display: none;
+}
+
+.panel :is(.cyber-btn-secondary, .cyber-btn-danger):active:not(:disabled) {
   background: var(--fill-strong);
+}
+
+@media (hover: hover) {
+  .panel :is(.cyber-btn-secondary, .cyber-btn-danger):hover:not(:disabled) {
+    background: var(--fill-strong);
+  }
 }
 
 .panel-title {
@@ -221,6 +335,98 @@ input:is([type="checkbox"], [type="radio"]) {
   gap: var(--space-4);
 }
 
+/* 面板里放提示：图标加一段文字 */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--panel-inset);
+  border-radius: var(--radius-block);
+  background: var(--fill);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.notice > i {
+  margin-top: var(--space-1);
+}
+
+.notice :is(strong, code, i) {
+  color: var(--ink);
+}
+
+/* ----- 小标记 ----- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: var(--space-6);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--ink);
+  font: 500 12px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.panel .badge {
+  background: var(--bg);
+}
+
+/* ----- 折叠说明 ----- */
+.disclosure {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-sm);
+  border-radius: var(--radius-sm);
+  list-style: none;
+  cursor: pointer;
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary > i {
+  width: 12px;
+  height: 12px;
+  rotate: -90deg;
+  transition: rotate var(--motion-fast) var(--ease-enter);
+}
+
+.disclosure[open] > summary > i {
+  rotate: 0deg;
+}
+
+/* ----- 代码块：放在面板里用 --bg，放在页面上用 --fill ----- */
+.code-block {
+  max-height: 420px;
+  padding: var(--space-4);
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+  color: var(--ink);
+  font: 400 13px/1.7 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.panel .code-block {
+  border-radius: var(--panel-inner-radius);
+  background: var(--bg);
+}
+
+/* 展开时轻轻浮现 */
+.reveal:not([hidden]) {
+  animation: publishReveal var(--motion-normal) var(--motion-easing);
+}
+
 @keyframes publishReveal {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
@@ -230,7 +436,7 @@ input:is([type="checkbox"], [type="radio"]) {
 .text-control,
 .chip,
 .icon-btn,
-.segmented :is(button, label) {
+.segmented :is(button, label, a) {
   border: 0;
   border-radius: var(--radius-pill);
   font-family: var(--font-ui);
@@ -259,7 +465,7 @@ input:is([type="checkbox"], [type="radio"]) {
   color: var(--ink);
 }
 
-.text-control.disabled {
+.text-control:is(.disabled, :disabled) {
   opacity: 0.4;
   cursor: default;
 }
@@ -312,8 +518,12 @@ input:is([type="checkbox"], [type="radio"]) {
   background: var(--fill);
 }
 
-.segmented :is(button, label) {
+.segmented :is(button, label, a) {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   height: var(--control-sm);
   padding: 0 var(--space-4);
   background: none;
@@ -325,12 +535,9 @@ input:is([type="checkbox"], [type="radio"]) {
 /* 单选组：label 里放一个 .sr-only 的 radio，键盘方向键照常切换 */
 .segmented label {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.segmented :is(button[aria-pressed="true"], label:has(:checked)) {
+.segmented :is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], label:has(:checked)) {
   background: var(--ink);
   color: var(--on-ink);
 }
@@ -352,12 +559,16 @@ input:is([type="checkbox"], [type="radio"]) {
 }
 
 @media (hover: hover) {
-  .text-control:not(.disabled):hover {
+  .text-control:not(.disabled, :disabled):hover {
     color: var(--ink);
   }
 
   .icon-btn:hover {
     background: var(--fill-strong);
+  }
+
+  .segmented :is(button, label, a):hover:not([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], :has(:checked)) {
+    color: var(--ink);
   }
 }
 
@@ -671,15 +882,77 @@ input:is([type="checkbox"], [type="radio"]) {
   font-size: 14px;
 }
 
+.dialog-status.is-error {
+  color: var(--danger);
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
 }
 
+/* ----- 提示条：全站只有 window.Toast（public/js/toast.js）这一套 ----- */
+.toast-region {
+  position: fixed;
+  inset: auto 0 calc(var(--space-6) + env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(480px, 100%);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: var(--shadow-float);
+  font-size: 14px;
+  pointer-events: auto;
+  animation: toastIn var(--motion-normal) var(--ease-enter);
+}
+
+.toast.is-leaving {
+  opacity: 0;
+  translate: 0 var(--space-2);
+  transition:
+    opacity var(--motion-exit) var(--ease-exit),
+    translate var(--motion-exit) var(--ease-exit);
+}
+
+.toast-message {
+  padding: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+
+.toast .icon-btn {
+  flex: none;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .toast .icon-btn:hover {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+}
+
+@keyframes toastIn {
+  from { opacity: 0; translate: 0 var(--space-4); }
+}
+
 /* ----- 连续曲率圆角：Chrome / Edge 139+ 生效，其他浏览器保留普通圆角。胶囊和圆形不加。 ----- */
 @supports (corner-shape: superellipse(1.25)) {
   .panel,
+  .notice,
+  .code-block,
   .panel :is(input, select, textarea, iframe),
   .menu-item,
   :is([data-slot="menu-content"], [data-slot="popover-content"], [data-slot="alert-dialog-content"]) {
@@ -694,8 +967,14 @@ input:is([type="checkbox"], [type="radio"]) {
     height: var(--control-touch);
   }
 
-  .segmented :is(button, label) {
-    height: var(--control-touch);
+  .segmented :is(button, label, a),
+  .disclosure > summary,
+  .check {
+    min-height: var(--control-touch);
+  }
+
+  .check {
+    align-items: center;
   }
 
   /* iOS 聚焦字号小于 16px 的输入框会放大整页 */

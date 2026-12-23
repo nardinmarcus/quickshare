@@ -40,16 +40,22 @@
   <% } %>
   <link rel="stylesheet" href="/css/ui.css">
   <link rel="stylesheet" href="/css/styles.css">
-  <% if (typeof page !== 'undefined' && page === 'home-page') { %>
-    <link rel="stylesheet" href="/css/home.css">
-  <% } %>
-  <% if (typeof page !== 'undefined' && ['login-page', 'password-page', 'error-page'].includes(page)) { %>
-    <link rel="stylesheet" href="/css/gate.css">
-  <% } %>
-  <% if (typeof page !== 'undefined' && page === 'admin-pages') { %>
-    <link rel="stylesheet" href="/css/share-list.css">
-  <% } %>
+  <%
+    const pageStyles = {
+      'home-page': ['home'],
+      'login-page': ['gate'],
+      'password-page': ['gate'],
+      'error-page': ['gate'],
+      'admin-pages': ['admin', 'share-list'],
+      'admin-stats': ['admin', 'admin-stats'],
+      'admin-audit': ['admin'],
+      'admin-apis': ['admin', 'admin-apis'],
+      'admin-page-detail': ['admin', 'admin-detail']
+    }[typeof page !== 'undefined' ? page : ''] || [];
+  %>
+  <% pageStyles.forEach((name) => { %>
+    <link rel="stylesheet" href="/css/<%= name %>.css">
+  <% }) %>
 </head>
 <body>
   <div class="app-container">
-    <div class="content-container">

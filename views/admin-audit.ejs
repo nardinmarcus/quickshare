@@ -1,33 +1,32 @@
 <%- include('partials/header', { title, page }) %>
 
 <div class="admin-container">
-  <header class="admin-header">
-    <div>
+  <header>
+    <div class="admin-heading">
       <h1 class="admin-title">审计日志</h1>
       <p class="admin-subtitle">已记录 <%= pagination.total %> 条操作事件</p>
     </div>
     <%- include('partials/admin-nav', { current: 'audit' }) %>
   </header>
 
-  <section class="card admin-card">
+  <section>
     <% if (logs.length === 0) { %>
       <div class="admin-empty">
         <p>暂无审计事件。</p>
       </div>
     <% } else { %>
-      <div class="admin-table-wrap" tabindex="0" aria-label="审计日志，可横向滚动">
-        <table class="admin-table admin-audit-table">
+      <table class="admin-table audit-table" role="table">
           <caption class="sr-only">审计日志</caption>
-          <thead>
-            <tr>
-              <th scope="col">时间</th>
-              <th scope="col">操作</th>
-              <th scope="col">分享 ID</th>
-              <th scope="col">详情</th>
-              <th scope="col">IP 地址</th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">时间</th>
+              <th scope="col" role="columnheader">操作</th>
+              <th scope="col" role="columnheader">分享 ID</th>
+              <th scope="col" role="columnheader">详情</th>
+              <th scope="col" role="columnheader">IP 地址</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             <%
               const auditActionLabels = {
                 'admin.login': '后台登录',
@@ -56,41 +55,40 @@
             %>
             <% logs.forEach((log) => { %>
               <% const isFavoriteUpdate = log.action === 'page.favorite.update'; %>
-              <tr>
-                <td><time datetime="<%= new Date(log.createdAt).toISOString() %>"><%= formatManagementDateTime(log.createdAt) %></time></td>
-                <td><span class="admin-audit-badge <%= isFavoriteUpdate ? 'favorite-share-update' : log.action %>" title="<%= log.action %>"><%= isFavoriteUpdate ? 'Favorite Share 状态更新' : (auditActionLabels[log.action] || log.action) %></span></td>
-                <td>
+              <tr role="row">
+                <td role="cell" data-label="时间"><time datetime="<%= new Date(log.createdAt).toISOString() %>"><%= formatManagementDateTime(log.createdAt) %></time></td>
+                <td role="cell" data-label="操作"><span class="badge" title="<%= log.action %>"><%= isFavoriteUpdate ? 'Favorite Share 状态更新' : (auditActionLabels[log.action] || log.action) %></span></td>
+                <td role="cell" data-label="分享 ID">
                   <% if (log.pageId) { %>
                     <a href="/admin/pages/<%= encodeURIComponent(log.pageId) %>"><%= log.pageId %></a>
                   <% } else { %>
                     <span class="admin-muted">—</span>
                   <% } %>
                 </td>
-                <td>
+                <td role="cell" data-label="详情">
                   <% if (log.details) { %>
-                    <code class="admin-password-value admin-audit-details"><%= log.details %></code>
+                    <code><%= log.details %></code>
                   <% } else { %>
                     <span class="admin-muted">—</span>
                   <% } %>
                 </td>
-                <td><span class="admin-muted"><%= log.ip || '—' %></span></td>
+                <td role="cell" data-label="IP 地址"><span class="admin-muted"><%= log.ip || '—' %></span></td>
               </tr>
             <% }) %>
           </tbody>
-        </table>
-      </div>
+      </table>
 
       <nav class="admin-pagination" aria-label="审计日志分页">
         <% if (pagination.hasPrevious) { %>
-          <a class="cyber-btn cyber-btn-secondary" href="/admin/audit?page=<%= pagination.page - 1 %>">上一页</a>
+          <a class="text-control" href="/admin/audit?page=<%= pagination.page - 1 %>">上一页</a>
         <% } else { %>
-          <span class="cyber-btn cyber-btn-secondary disabled" aria-disabled="true">上一页</span>
+          <span class="text-control disabled" aria-disabled="true">上一页</span>
         <% } %>
-        <span class="admin-page-count">第 <%= pagination.page %> / <%= pagination.totalPages %> 页</span>
+        <span>第 <%= pagination.page %> / <%= pagination.totalPages %> 页</span>
         <% if (pagination.hasNext) { %>
-          <a class="cyber-btn cyber-btn-secondary" href="/admin/audit?page=<%= pagination.page + 1 %>">下一页</a>
+          <a class="text-control" href="/admin/audit?page=<%= pagination.page + 1 %>">下一页</a>
         <% } else { %>
-          <span class="cyber-btn cyber-btn-secondary disabled" aria-disabled="true">下一页</span>
+          <span class="text-control disabled" aria-disabled="true">下一页</span>
         <% } %>
       </nav>
     <% } %>

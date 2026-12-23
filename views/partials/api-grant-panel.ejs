@@ -1,0 +1,32 @@
+<%# 一把密钥的授权面板。apiKey 为空时用作 <template>。 %><%
+  const key = locals.apiKey || { id: '', name: '', key_prefix: '' };
+%><div class="panel api-grant-panel" data-api-key-id="<%= key.id %>">
+  <h3><span data-key-name><%= key.name %></span> <code class="api-key-prefix"><%= key.key_prefix %></code></h3>
+  <ul class="api-grant-list" data-grant-list>
+    <li class="admin-muted">正在加载授权…</li>
+  </ul>
+  <label class="check">
+    <input type="checkbox" data-auto-grant-toggle <%= key.auto_grant_new_share_edit ? 'checked' : '' %>>
+    <span>自动编辑未来新建：该密钥新建 Share 时自动获得读取+编辑授权（不含上下架，不追溯既有 Share；需要先具备「读取」与「编辑」范围）</span>
+  </label>
+  <form class="input-row api-grant-form" data-grant-form>
+    <span class="select">
+      <select data-grant-share required aria-label="选择要授权的 Share">
+        <option value="">选择 Share…</option>
+        <% grantableShares.forEach((share) => { %>
+          <option value="<%= share.id %>"><%= share.title ? share.title : share.id %>（<%= share.id %>）</option>
+        <% }) %>
+      </select>
+      <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </span>
+    <span class="select">
+      <select data-grant-permission aria-label="选择授权权限">
+        <option value="read">只读</option>
+        <option value="update">编辑（含读取）</option>
+        <option value="publish">上下架（不含读取）</option>
+      </select>
+      <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </span>
+    <button class="cyber-btn cyber-btn-secondary" type="submit">授予</button>
+  </form>
+</div>

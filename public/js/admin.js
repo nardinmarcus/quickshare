@@ -3,82 +3,6 @@ function dashboardCsrfToken() {
   return meta ? meta.getAttribute('content') : '';
 }
 
-window.Toast = {
-  container: null,
-
-  init: function () {
-    if (this.container) return;
-
-    this.container = document.createElement('div');
-    this.container.className = 'toast-container';
-    this.container.setAttribute('role', 'region');
-    this.container.setAttribute('aria-live', 'polite');
-    this.container.setAttribute('aria-label', '通知');
-    document.body.appendChild(this.container);
-  },
-
-  show: function (message, type, duration) {
-    type = type || 'info';
-    duration = duration || 4000;
-    this.init();
-
-    var toast = document.createElement('div');
-    var icons = { success: 'fa-check', error: 'fa-times', info: 'fa-info' };
-    toast.className = 'toast toast-' + type;
-    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
-    toast.setAttribute('aria-atomic', 'true');
-
-    var icon = document.createElement('span');
-    icon.className = 'toast-icon';
-    icon.innerHTML = '<i class="fas ' + icons[type] + '" aria-hidden="true"></i>';
-
-    var content = document.createElement('span');
-    content.className = 'toast-content';
-    content.textContent = message;
-
-    var close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'toast-close';
-    close.setAttribute('aria-label', '关闭通知');
-    close.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
-
-    var progress = document.createElement('div');
-    progress.className = 'toast-progress';
-    progress.style.width = '100%';
-
-    toast.append(icon, content, close, progress);
-    this.container.appendChild(toast);
-    requestAnimationFrame(function () { toast.classList.add('show'); });
-
-    var startTime = Date.now();
-    var timer = setInterval(function () {
-      var elapsed = Date.now() - startTime;
-      var remaining = Math.max(0, 100 - (elapsed / duration) * 100);
-      progress.style.width = remaining + '%';
-      if (remaining <= 0) clearInterval(timer);
-    }, 50);
-
-    var self = this;
-    var autoClose = setTimeout(function () { self.dismiss(toast, timer); }, duration);
-
-    close.addEventListener('click', function () {
-      clearTimeout(autoClose);
-      clearInterval(timer);
-      self.dismiss(toast);
-    });
-  },
-
-  dismiss: function (toast, timer) {
-    if (timer) clearInterval(timer);
-    toast.classList.remove('show');
-    setTimeout(function () { toast.remove(); }, 350);
-  },
-
-  success: function (message, duration) { this.show(message, 'success', duration); },
-  error: function (message, duration) { this.show(message, 'error', duration); },
-  info: function (message, duration) { this.show(message, 'info', duration); }
-};
-
 (function initAdminPages() {
   var pagesContext = document.getElementById('admin-pages-context');
   var searchForm = document.getElementById('admin-search-form');
@@ -174,42 +98,11 @@ window.Toast = {
     });
   }
 
-  // <ui-alert-dialog>（views/partials/ui/confirm-dialog.ejs）。焦点圈定、Esc、
-  // 关闭后焦点归位、执行中不可关闭都由组件负责，这里只管删什么和结果提示。
-  var modal = document.getElementById('delete-modal');
-  var modalTarget = document.getElementById('delete-modal-target');
-  var modalConfirm = document.getElementById('delete-modal-confirm');
-  var modalStatus = document.getElementById('delete-modal-status');
+  if (!document.getElementById('delete-modal')) return;
 
-  if (!modal || !modalTarget || !modalConfirm || !modalStatus) return;
-
-  var confirmBtn = modalConfirm.querySelector('button');
-  var pendingDelete = null;
-
-  function openDeleteModal(target, onConfirm) {
-    modalTarget.textContent = target;
-    modalStatus.textContent = '';
-    confirmBtn.textContent = '删除';
-    pendingDelete = onConfirm;
-    // 组件脚本是 module，可能比第一次点击晚到。
-    customElements.whenDefined('ui-alert-dialog').then(function () { modal.api.open(); });
+  function openDeleteModal(name, onConfirm) {
+    ConfirmDialog.open('delete-modal', { name: name, onConfirm: onConfirm });
   }
-
-  modalConfirm.addEventListener('action', function (event) {
-    if (!pendingDelete) return;
-
-    confirmBtn.textContent = '删除中…';
-    modalStatus.textContent = '正在删除，请稍候…';
-
-    event.detail.waitUntil(pendingDelete().then(function () {
-      pendingDelete = null;
-    }, function (error) {
-      Toast.error(error.message || '删除失败');
-      modalStatus.textContent = '删除失败，请重试或取消。';
-      confirmBtn.textContent = '删除';
-      throw error;
-    }));
-  });
 
   async function readJson(response) {
     try {

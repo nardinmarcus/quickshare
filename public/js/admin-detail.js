@@ -81,7 +81,7 @@
       if (copied) {
         if (!copyPublicLinkBtn.dataset.flashTimer) {
           const original = copyPublicLinkBtn.innerHTML;
-          copyPublicLinkBtn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> 已复制';
+          copyPublicLinkBtn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i>已复制';
           copyPublicLinkBtn.classList.add('is-copied');
           copyPublicLinkBtn.dataset.flashTimer = String(setTimeout(() => {
             copyPublicLinkBtn.innerHTML = original;
@@ -178,7 +178,6 @@
     editBtn.hidden = true;
     editForm.hidden = false;
     contentTextarea.removeAttribute('readonly');
-    contentTextarea.classList.add('admin-content-editable');
     updatePasswordInputVisibility();
     document.getElementById('edit-title').focus();
   }
@@ -187,7 +186,6 @@
     editBtn.hidden = false;
     editForm.hidden = true;
     contentTextarea.setAttribute('readonly', '');
-    contentTextarea.classList.remove('admin-content-editable');
     resetForm();
     editBtn.focus();
   }
@@ -210,13 +208,13 @@
     }
 
     if (data.isProtected) {
-      statusDisplay.innerHTML = '<span class="admin-status protected">密码保护</span>';
+      statusDisplay.innerHTML = '<span class="badge">密码保护</span>';
       passwordDisplayRow.hidden = false;
       document.getElementById('password-display').innerHTML = data.password
         ? '<code class="admin-password-value">' + escapeHtml(data.password) + '</code>'
         : '<span class="admin-muted">旧版分享无法查看密码</span>';
     } else {
-      statusDisplay.innerHTML = '<span class="admin-status public">公开</span>';
+      statusDisplay.innerHTML = '<span class="badge">公开</span>';
       passwordDisplayRow.hidden = true;
     }
 
@@ -768,7 +766,7 @@
     if (publishedDisplay) {
       publishedDisplay.textContent = '';
       const badge = document.createElement('span');
-      badge.className = 'admin-status ' + (originalData.published ? 'public' : 'protected');
+      badge.className = 'badge';
       badge.textContent = originalData.published ? '已发布' : '已下架';
       publishedDisplay.append(badge);
     }
@@ -971,17 +969,15 @@
     }
   });
 
-  const tabs = Array.from(document.querySelectorAll('.admin-tab'));
+  const tabs = Array.from(document.querySelectorAll('#content-section [role="tab"]'));
 
   function activateTab(tab, shouldFocus) {
     tabs.forEach(function (item) {
       const selected = item === tab;
-      item.classList.toggle('active', selected);
       item.setAttribute('aria-selected', String(selected));
       item.setAttribute('tabindex', selected ? '0' : '-1');
 
       const panel = document.getElementById(item.getAttribute('aria-controls'));
-      panel.classList.toggle('active', selected);
       panel.hidden = !selected;
     });
 

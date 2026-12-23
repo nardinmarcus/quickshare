@@ -156,14 +156,14 @@
 
       if (isCurrent) {
         const badge = document.createElement('span');
-        badge.className = 'admin-status public';
+        badge.className = 'badge';
         badge.textContent = '当前版本';
         heading.appendChild(badge);
       }
 
       if (isPurged) {
         const badge = document.createElement('span');
-        badge.className = 'admin-status protected';
+        badge.className = 'badge';
         badge.textContent = '已清除';
         heading.appendChild(badge);
       }

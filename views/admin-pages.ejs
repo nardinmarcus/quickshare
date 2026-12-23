@@ -13,7 +13,7 @@
 %>
 
 <div class="admin-container" id="admin-pages-context" data-admin-pages-url="<%= favoriteRefreshUrl %>">
-  <header class="admin-header">
+  <header>
     <div class="admin-heading">
       <h1 class="admin-title">分享</h1>
       <p class="admin-subtitle">共 <%= pagination.total %> 个分享</p>
@@ -275,12 +275,13 @@
 <%- include('partials/ui/confirm-dialog', {
   id: 'delete-modal',
   title: '确认删除',
-  question: '确定要删除',
+  question: '确定要删除 {name} 吗？',
   warning: '此操作无法撤销。',
   confirmLabel: '删除',
   pendingLabel: '正在删除，请稍候…'
 }) %>
 
+<script src="/js/confirm-dialog.js"></script>
 <script src="/js/admin.js"></script>
 <script src="/js/admin-favorite.js"></script>
 <script src="/js/admin-list.js"></script>
