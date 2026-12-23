@@ -1,0 +1,16 @@
+<%# 页脚：站点偏好（外观）与署名。偏好的读写在 public/js/preferences.js；credit 传 false 时不显示署名。 %><footer class="app-footer">
+  <div class="preferences">
+    <span class="select preference">
+      <i class="fas fa-adjust" aria-hidden="true"></i>
+      <select data-preference="theme" aria-label="外观">
+        <option value="system">跟随系统</option>
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
+      </select>
+      <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </span>
+  </div>
+  <% if (locals.credit !== false) { %>
+    <p class="footer-text">&copy;2026 <a href="https://x.com/nardinmarcus" target="_blank" rel="noopener noreferrer">Namoo</a></p>
+  <% } %>
+</footer>
