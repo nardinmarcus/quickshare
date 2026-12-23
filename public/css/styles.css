@@ -282,10 +282,7 @@ body {
 
 /* ===== Quiet workbench shell ===== */
 /* The default system theme uses tonal surfaces. Optional named themes keep their own styling. */
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .card,
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .login-card,
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .admin-modal-content,
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .toast-container .toast {
+html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .card, html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .admin-modal-content, html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .toast-container .toast {
   border: 0;
   background: var(--surface-raised);
   box-shadow: var(--card-shadow);
@@ -431,28 +428,6 @@ html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .admi
 }
 
 /* Login and protected content: remove the legacy neon frame while preserving focus. */
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .centered-password-card,
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .password-card {
-  border: 0;
-  background: var(--surface-raised);
-  box-shadow: var(--card-shadow);
-  backdrop-filter: none;
-  animation: fadeIn 0.25s ease forwards;
-}
-
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .password-input,
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .login-card .cyber-input {
-  border: 0;
-  background: var(--surface-subtle);
-  box-shadow: none;
-}
-
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .password-input:focus,
-html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .login-card .cyber-input:focus {
-  border: 0;
-  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.18);
-  transform: none;
-}
 
 html:is([data-theme="default"], [data-theme="dark"], [data-theme="light"]) .submit-password:hover {
   transform: none;
@@ -2069,33 +2044,6 @@ body:hover::-webkit-scrollbar,
 
 /* 密码保护页面样式 */
 /* 密码输入页面样式 */
-.code-input-area {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: calc(100vh - 180px);
-  position: relative;
-}
-
-.centered-password-container {
-  position: absolute;
-  top: 30%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 90%;
-  max-width: 500px;
-  z-index: 10;
-}
-
-.centered-password-card {
-  margin: 0;
-  border: 2px solid var(--accent);
-  box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.3);
-  animation: glow-border 2s infinite alternate;
-  padding: 3rem 2.5rem;
-  backdrop-filter: blur(10px);
-  background-color: rgba(var(--bg-primary-rgb), 0.85);
-}
 
 @keyframes glow-border {
   from {
@@ -2104,19 +2052,6 @@ body:hover::-webkit-scrollbar,
   to {
     box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.7);
   }
-}
-
-.password-card {
-  max-width: 500px;
-  width: 90%;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-  animation: fadeIn 0.5s var(--easing-bounce) forwards;
-  border: 2px solid var(--primary);
-  box-shadow: 0 0 30px rgba(var(--primary-rgb), 0.3);
-  position: relative;
-  z-index: 10;
 }
 
 /* 密码保护开关样式 */
@@ -2136,30 +2071,6 @@ body:hover::-webkit-scrollbar,
 /* 模式切换按钮 */
 
 /* 确认按钮 */
-
-.card-title {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.password-description {
-  margin-bottom: 2rem;
-  color: var(--text-secondary);
-  font-size: 1.1rem;
-  line-height: 1.5;
-  letter-spacing: 0.5px;
-}
-
-.password-form {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
 
 /* 提示框样式 */
 .toast {
@@ -2210,70 +2121,6 @@ body:hover::-webkit-scrollbar,
   color: var(--success-color);
 }
 
-.password-input {
-  width: 100%;
-  background: var(--bg-input);
-  border: 2px solid var(--border-color);
-  border-radius: 12px;
-  color: var(--text-primary);
-  font-size: 2.2rem;
-  text-align: center;
-  letter-spacing: 0.8rem;
-  padding: 1.2rem;
-  transition: all 0.3s;
-  margin-bottom: 1.5rem;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.password-input:focus {
-  border-color: white;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
-  outline: none;
-  transform: translateY(-2px);
-}
-
-.password-form > label {
-  align-self: flex-start;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.password-unlock-row {
-  display: flex;
-  width: 100%;
-  gap: 10px;
-}
-
-.password-unlock-row .password-input {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding: 0.8rem 1rem;
-  font-size: 1rem;
-  letter-spacing: normal;
-  text-align: left;
-}
-
-.password-unlock-row .cyber-btn {
-  flex-shrink: 0;
-}
-
-.password-form-error {
-  width: 100%;
-  min-height: 1.4em;
-  margin: 0;
-  color: var(--error-text);
-  font-size: 0.9rem;
-  text-align: left;
-}
-
-@media (max-width: 560px) {
-  .password-unlock-row {
-    flex-direction: column;
-  }
-}
-
 .submit-password {
   min-width: 220px;
   font-size: 1.2rem;
@@ -2293,15 +2140,6 @@ body:hover::-webkit-scrollbar,
 .submit-password:active {
   transform: translateY(-1px);
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
-}
-
-.error-message {
-  color: var(--danger);
-  margin-bottom: 1rem;
-  padding: 0.5rem;
-  background: rgba(var(--ink-rgb), 0.1);
-  border-radius: 4px;
-  font-size: 0.9rem;
 }
 
 /* 代码类型指示器样式 */
@@ -3053,7 +2891,6 @@ code, pre, kbd, textarea.cyber-input {
 }
 
 /* ----- 还没迁移的页面共用 ----- */
-.toggle-password,
 .admin-toggle-password-btn {
   display: inline-grid;
   place-items: center;
@@ -3068,7 +2905,6 @@ code, pre, kbd, textarea.cyber-input {
   box-shadow: none;
 }
 
-.toggle-password:hover,
 .admin-toggle-password-btn:hover {
   background: var(--fill-strong);
   color: var(--ink);
@@ -3580,132 +3416,6 @@ code, pre, kbd, textarea.cyber-input {
   color: var(--muted);
 }
 
-/* ----- 登录、密码解锁、错误页：与首页同一根窄栏 ----- */
-.card-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  text-align: center;
-  color: var(--ink);
-}
-
-.error-message {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 14px;
-  text-align: center;
-}
-
-.code-input-area {
-  margin: 0 0 auto;
-}
-
-.centered-password-container {
-  display: block;
-  min-height: 0;
-  padding: 0;
-}
-
-.password-card,
-.error-card {
-  width: 100%;
-  max-width: 420px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-  text-align: center;
-}
-
-.password-description {
-  margin: 0;
-  font-size: 15px;
-  color: var(--muted);
-}
-
-.password-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-  text-align: left;
-}
-
-.password-form > label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.password-unlock-row {
-  display: flex;
-  gap: 8px;
-}
-
-.password-input {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
-  border-radius: var(--radius-pill);
-  padding: 0 18px;
-}
-
-.password-unlock-row .cyber-btn {
-  min-height: 48px;
-}
-
-.password-form-error {
-  min-height: 20px;
-  font-size: 14px;
-}
-
-.error-card {
-  align-items: center;
-  gap: 10px;
-}
-
-.error-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  border-radius: var(--radius-pill);
-  background: var(--fill);
-  color: var(--ink);
-  font-size: inherit;
-}
-
-.error-title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.error-card .error-message {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.error-card .back-btn {
-  width: auto;
-  margin-top: 10px;
-  background: var(--fill);
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.error-card .back-btn:hover {
-  background: var(--fill-strong);
-  opacity: 1;
-}
-
 /* ----- 窄屏补充 ----- */
 @media (max-width: 860px) {
   .admin-nav {
@@ -3724,10 +3434,6 @@ code, pre, kbd, textarea.cyber-input {
     flex-direction: row;
     align-items: center;
     flex-wrap: wrap;
-  }
-
-  .password-unlock-row {
-    flex-direction: column;
   }
 }
 

@@ -6,8 +6,7 @@
 
 /* ----- 按钮 ----- */
 .cyber-btn,
-.submit-btn,
-.back-btn {
+.submit-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -30,8 +29,7 @@
 }
 
 .cyber-btn:is(:hover, :active),
-.submit-btn:hover,
-.back-btn:hover {
+.submit-btn:hover {
   background: var(--ink);
   color: var(--on-ink);
   border: 0;
@@ -180,8 +178,6 @@ input:is([type="checkbox"], [type="radio"]) {
 }
 
 .field-hint.error,
-.error-message,
-.password-form-error,
 .admin-modal-warning {
   color: var(--danger);
 }

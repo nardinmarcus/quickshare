@@ -43,8 +43,8 @@
   <% if (typeof page !== 'undefined' && page === 'home-page') { %>
     <link rel="stylesheet" href="/css/home.css">
   <% } %>
-  <% if (typeof page !== 'undefined' && page === 'login-page') { %>
-    <link rel="stylesheet" href="/css/login.css">
+  <% if (typeof page !== 'undefined' && ['login-page', 'password-page', 'error-page'].includes(page)) { %>
+    <link rel="stylesheet" href="/css/gate.css">
   <% } %>
   <% if (typeof page !== 'undefined' && page === 'admin-pages') { %>
     <link rel="stylesheet" href="/css/share-list.css">

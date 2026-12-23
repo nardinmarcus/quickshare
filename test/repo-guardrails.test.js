@@ -90,7 +90,7 @@ test('retired UI themes, web fonts and Font Awesome stay removed', () => {
 
 // styles.css = `@layer legacy { … }` (old rules, shrink-only) + an unlayered tail
 // (pages not migrated yet). New rules go in ui.css (components) or a page stylesheet.
-const LEGACY_LAYER_MAX_BYTES = 57_623;
+const LEGACY_LAYER_MAX_BYTES = 54_011;
 
 function splitStyles() {
   const css = read(path.join('public', 'css', 'styles.css'));
@@ -140,7 +140,7 @@ test('design tokens are defined only in tokens.css', () => {
 });
 
 test('component and page stylesheets use tokens, the 4px grid and one shadow', () => {
-  for (const file of ['ui.css', 'home.css', 'share-list.css'].map(f => path.join('public', 'css', f))) {
+  for (const file of ['ui.css', 'home.css', 'share-list.css', 'gate.css'].map(f => path.join('public', 'css', f))) {
     const css = stripComments(read(file));
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(|gradient\(/i, `${file}: use colour tokens`);
 

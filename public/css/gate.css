@@ -1,0 +1,87 @@
+/* =====================================================================
+   登录、密码解锁、错误页：与首页同一根窄栏，中间一列内容。
+   按钮、输入框、页面骨架来自 ui.css，这里只写排布。
+   ===================================================================== */
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.gate-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.gate-text {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* 标题和它的说明是一组，比组间更近 */
+.gate-title + .gate-text {
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.gate-form :is(input, .cyber-btn, .submit-btn) {
+  width: 100%;
+  min-height: var(--space-12);
+  border-radius: var(--radius-pill);
+}
+
+.gate-form input {
+  padding-inline: var(--space-5);
+}
+
+.gate-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.gate-error:empty {
+  display: none;
+}
+
+/* 眼睛按钮嵌在胶囊输入框里，四周等距 */
+.gate-password {
+  position: relative;
+}
+
+.gate-password input {
+  padding-inline-end: calc(var(--control-touch) + var(--space-2));
+}
+
+.gate-password .icon-btn {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-1);
+  margin-block: auto;
+}
+
+.gate-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  margin: 0 auto;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.gate > .cyber-btn {
+  align-self: center;
+}

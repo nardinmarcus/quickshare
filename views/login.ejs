@@ -8,33 +8,26 @@
     <p class="app-description"><%= typeof loginDescription !== 'undefined' ? loginDescription : '粘贴代码，一键分享' %></p>
   </header>
 
-  <div class="content-area">
-    <div class="login-card">
-      <h2 class="card-title"><%= typeof heading !== 'undefined' ? heading : '请输入访问密码' %></h2>
+  <div class="gate">
+    <h2 class="gate-title"><%= typeof heading !== 'undefined' ? heading : '请输入访问密码' %></h2>
 
-      <% if (error) { %>
-        <div id="login-error" class="error-message" role="alert"><%= error %></div>
-      <% } %>
+    <% if (error) { %>
+      <p id="login-error" class="gate-error" role="alert"><%= error %></p>
+    <% } %>
 
-      <form action="<%= typeof formAction !== 'undefined' ? formAction : '/login' %>" method="post" class="login-form">
-        <div class="form-group">
-          <label class="sr-only" for="password-input"><%= typeof heading !== 'undefined' ? heading : '访问密码' %></label>
-          <div class="password-field">
-            <input type="password" name="password" id="password-input" class="cyber-input" placeholder="<%= typeof inputPlaceholder !== 'undefined' ? inputPlaceholder : '请输入访问密码...' %>" required autofocus aria-invalid="<%= error ? 'true' : 'false' %>" <% if (error) { %>aria-describedby="login-error"<% } %>>
-            <button type="button" id="toggle-password" class="toggle-password" aria-label="显示密码">
-              <i class="fas fa-eye" aria-hidden="true"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <button type="submit" class="submit-btn">
-            <span>登录</span>
-            <i class="fas fa-arrow-right" aria-hidden="true"></i>
-          </button>
-        </div>
-      </form>
-    </div>
+    <form action="<%= typeof formAction !== 'undefined' ? formAction : '/login' %>" method="post" class="gate-form">
+      <label class="sr-only" for="password-input"><%= typeof heading !== 'undefined' ? heading : '访问密码' %></label>
+      <div class="gate-password">
+        <input type="password" name="password" id="password-input" placeholder="<%= typeof inputPlaceholder !== 'undefined' ? inputPlaceholder : '请输入访问密码...' %>" required autofocus autocomplete="current-password" aria-invalid="<%= error ? 'true' : 'false' %>" <% if (error) { %>aria-describedby="login-error"<% } %>>
+        <button type="button" id="toggle-password" class="icon-btn" aria-label="显示密码">
+          <i class="fas fa-eye" aria-hidden="true"></i>
+        </button>
+      </div>
+      <button type="submit" class="submit-btn">
+        <span>登录</span>
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </button>
+    </form>
   </div>
 
   <footer class="app-footer">
