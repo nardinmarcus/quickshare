@@ -557,7 +557,25 @@ input:is([type="checkbox"], [type="radio"]) {
   rotate: 180deg;
 }
 
+/* 按下反馈：触屏没有悬停，手指落下时也要有变化 */
+.text-control:not(.disabled, :disabled):active,
+.segmented :is(button, label, a):active:not([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], :has(:checked)) {
+  color: var(--ink);
+}
+
+.chip:not(.is-active):active {
+  background: var(--fill-strong);
+}
+
+.link-btn:active:not(:disabled) {
+  opacity: 0.6;
+}
+
 @media (hover: hover) {
+  .chip:not(.is-active):hover {
+    background: var(--fill-strong);
+  }
+
   .text-control:not(.disabled, :disabled):hover {
     color: var(--ink);
   }
