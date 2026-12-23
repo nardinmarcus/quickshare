@@ -38,8 +38,11 @@
     <link rel="stylesheet" href="/css/vendor/ui-sdk.css">
     <script type="module" src="/js/vendor/ui-sdk.js"></script>
   <% } %>
-  <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/ui.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <% if (typeof page !== 'undefined' && page === 'home-page') { %>
+    <link rel="stylesheet" href="/css/home.css">
+  <% } %>
   <% if (typeof page !== 'undefined' && page === 'login-page') { %>
     <link rel="stylesheet" href="/css/login.css">
   <% } %>

@@ -4,11 +4,237 @@
    对应的模板在 views/partials/ui/。
    ===================================================================== */
 
+/* ----- 按钮 ----- */
+.cyber-btn,
+.submit-btn,
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-touch);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 600 15px/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+  transition:
+    background-color var(--motion-fast) var(--motion-easing),
+    opacity var(--motion-fast) var(--motion-easing);
+}
+
+.cyber-btn:is(:hover, :active),
+.submit-btn:hover,
+.back-btn:hover {
+  background: var(--ink);
+  color: var(--on-ink);
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  opacity: 0.86;
+}
+
+.cyber-btn i {
+  margin: 0;
+}
+
+.cyber-btn-primary {
+  padding: 0 var(--space-6);
+}
+
+.cyber-btn-secondary,
+.cyber-btn-secondary:active {
+  background: var(--fill);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.cyber-btn-secondary:hover {
+  background: var(--fill-strong);
+  color: var(--ink);
+  opacity: 1;
+}
+
+.cyber-btn-danger,
+.cyber-btn-danger:hover {
+  background: var(--fill);
+  color: var(--danger);
+}
+
+.cyber-btn-danger:hover {
+  background: var(--fill-strong);
+  opacity: 1;
+}
+
+.cyber-btn:disabled,
+.cyber-btn.disabled,
+.cyber-btn[aria-disabled="true"],
+.submit-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cyber-btn.disabled {
+  pointer-events: none;
+}
+
+/* 句子里的文字按钮 */
+.link-btn,
+.result-text-button {
+  min-height: var(--control-touch);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: 500 13px/1 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 复制成功后按钮短暂变成“已复制”，宽度不跳 */
+:is(.cyber-btn, .link-btn, .result-text-button).is-copied {
+  animation: publishReveal var(--motion-normal) var(--motion-easing);
+}
+
+/* ----- 表单控件 ----- */
+input:is([type="text"], [type="search"], [type="password"], [type="date"], [type="number"], [type="datetime-local"]),
+select,
+textarea {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--fill);
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+input:is([type="text"], [type="search"], [type="password"], [type="date"], [type="number"], [type="datetime-local"]),
+select {
+  min-height: var(--control-touch);
+  padding: 0 var(--space-4);
+}
+
+textarea {
+  padding: var(--space-3) var(--space-4);
+}
+
+/* 下拉框：系统自带的箭头贴边且各平台不同，换成同一套图标；选项列表仍用系统的 */
+.select {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+
+.select > select {
+  width: 100%;
+  min-width: 0;
+  padding-right: var(--space-10);
+  appearance: none;
+}
+
+.select > i {
+  position: absolute;
+  right: var(--space-4);
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+:is(input, select, textarea):focus {
+  border: 0;
+  box-shadow: none;
+}
+
+:is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+input:is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--ink);
+  width: 16px;
+  height: 16px;
+}
+
+.field-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.field-hint.error,
+.error-message,
+.password-form-error,
+.admin-modal-warning {
+  color: var(--danger);
+}
+
+/* ----- 填充面板：编辑区、设置、预览、回执共用一种盒子 ----- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--panel-inset);
+  border: 0;
+  border-radius: var(--radius-block);
+  background: var(--fill);
+}
+
+/* 面板里的控件浮在 --bg 上，圆角与面板同心 */
+.panel :is(input, select, textarea) {
+  border-radius: var(--panel-inner-radius);
+  background: var(--bg);
+}
+
+.panel :is(.segmented, .cyber-btn-secondary) {
+  background: var(--bg);
+}
+
+.panel .cyber-btn-secondary:hover {
+  background: var(--fill-strong);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+@keyframes publishReveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* ----- 按压式小控件 ----- */
 .text-control,
 .chip,
 .icon-btn,
-.segmented button {
+.segmented :is(button, label) {
   border: 0;
   border-radius: var(--radius-pill);
   font-family: var(--font-ui);
@@ -90,7 +316,7 @@
   background: var(--fill);
 }
 
-.segmented button {
+.segmented :is(button, label) {
   flex: 1;
   height: var(--control-sm);
   padding: 0 var(--space-4);
@@ -100,9 +326,22 @@
   font-weight: 500;
 }
 
-.segmented button[aria-pressed="true"] {
+/* 单选组：label 里放一个 .sr-only 的 radio，键盘方向键照常切换 */
+.segmented label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.segmented :is(button[aria-pressed="true"], label:has(:checked)) {
   background: var(--ink);
   color: var(--on-ink);
+}
+
+.segmented label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* 触发按钮里的箭头：打开时转向 */
@@ -123,6 +362,126 @@
 
   .icon-btn:hover {
     background: var(--fill-strong);
+  }
+}
+
+/* ----- Markdown 主题选择：首页与分享详情共用 ----- */
+.theme-sampler-control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  text-align: left;
+}
+
+.theme-sampler-control .field-hint {
+  grid-column: 2;
+}
+
+.theme-sampler-control label,
+.theme-sampler-heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.theme-sampler-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.theme-sampler-status {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.theme-sampler-frame {
+  width: 100%;
+  height: 200px;
+  border: 0;
+  border-radius: var(--panel-inner-radius);
+  background: var(--bg);
+}
+
+/* ----- 窄栏页面骨架：首页、登录、密码、错误页 ----- */
+.main-container {
+  width: 100%;
+  max-width: calc(var(--col-home) + 40px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.app-header {
+  margin: 0;
+  padding: clamp(40px, 15vh, 152px) 0 var(--space-8);
+  text-align: center;
+}
+
+.app-title {
+  font-size: 38px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.app-description {
+  margin-top: var(--space-2);
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.content-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+}
+
+.app-footer {
+  margin: auto 0 0;
+  padding: var(--space-10) 0 max(var(--space-6), env(safe-area-inset-bottom));
+  border: 0;
+  text-align: center;
+}
+
+.footer-text,
+.app-footer p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-text a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .footer-text a:hover {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 640px) {
+  .main-container {
+    padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+  }
+
+  .app-header {
+    padding-top: var(--space-10);
+  }
+
+  .app-title {
+    font-size: 30px;
   }
 }
 
@@ -324,6 +683,8 @@
 
 /* ----- 连续曲率圆角：Chrome / Edge 139+ 生效，其他浏览器保留普通圆角。胶囊和圆形不加。 ----- */
 @supports (corner-shape: superellipse(1.25)) {
+  .panel,
+  .panel :is(input, select, textarea, iframe),
   .menu-item,
   :is([data-slot="menu-content"], [data-slot="popover-content"], [data-slot="alert-dialog-content"]) {
     corner-shape: var(--corner);
@@ -337,8 +698,15 @@
     height: var(--control-touch);
   }
 
-  .segmented button {
+  .segmented :is(button, label) {
     height: var(--control-touch);
+  }
+
+  /* iOS 聚焦字号小于 16px 的输入框会放大整页 */
+  input:is([type="text"], [type="search"], [type="password"], [type="date"], [type="number"], [type="datetime-local"]),
+  select,
+  textarea {
+    font-size: 16px;
   }
 
   .chip {

@@ -5,7 +5,7 @@
 %>
 <div
   id="<%= containerId %>"
-  class="<%= containerClass %> theme-sampler-settings"
+  class="<%= containerClass %> panel theme-sampler-settings"
   data-theme-sampler
   data-select-id="<%= selectId %>"
   role="region"
@@ -13,21 +13,24 @@
 >
   <div class="theme-sampler-control">
     <label for="<%= selectId %>">Markdown 主题</label>
-    <select
-      id="<%= selectId %>"
-      class="theme-select"
-      name="markdownTheme"
-      aria-controls="<%= selectId %>-sampler"
-    >
-      <% markdownThemeOptions.forEach((theme) => { %>
-        <option
-          value="<%= theme.id %>"
-          data-theme-label="<%= theme.label %>"
-          data-signature-href="<%= theme.signatureHref %>"
-          <%= theme.id === selectedTheme.id ? 'selected' : '' %>
-        ><%= theme.label %></option>
-      <% }); %>
-    </select>
+    <span class="select">
+      <select
+        id="<%= selectId %>"
+        class="theme-select"
+        name="markdownTheme"
+        aria-controls="<%= selectId %>-sampler"
+      >
+        <% markdownThemeOptions.forEach((theme) => { %>
+          <option
+            value="<%= theme.id %>"
+            data-theme-label="<%= theme.label %>"
+            data-signature-href="<%= theme.signatureHref %>"
+            <%= theme.id === selectedTheme.id ? 'selected' : '' %>
+          ><%= theme.label %></option>
+        <% }); %>
+      </select>
+      <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </span>
     <span class="field-hint">固定内容只用于比较视觉风格</span>
   </div>
 

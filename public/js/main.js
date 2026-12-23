@@ -197,26 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function initCodeEditor() {
     if (htmlInput && codeInputContainer) {
       console.log('初始化简化版代码编辑器');
-      
-      // 不创建额外的代码元素，直接使用 textarea
-      htmlInput.style.fontFamily = 'monospace';
-      htmlInput.style.fontSize = '14px';
-      htmlInput.style.lineHeight = '1.5';
-      htmlInput.style.color = 'var(--text-primary)';
-      htmlInput.style.backgroundColor = 'var(--bg-input)';
-      htmlInput.style.border = '1px solid var(--border-color)';
-      htmlInput.style.borderRadius = '8px';
-      htmlInput.style.padding = '15px';
-      htmlInput.style.boxSizing = 'border-box';
-      htmlInput.style.width = '100%';
-      htmlInput.style.minHeight = '200px';
-      htmlInput.style.maxHeight = '500px';
-      htmlInput.style.overflow = 'auto';
-      htmlInput.style.whiteSpace = 'pre-wrap';
-      htmlInput.style.wordBreak = 'break-word';
-      htmlInput.style.resize = 'vertical';
-      htmlInput.style.outline = 'none';
-      
+
       // 如果有初始内容，更新代码类型指示器
       if (htmlInput.value) {
         const codeType = detectCodeType(htmlInput.value);

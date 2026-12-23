@@ -89,8 +89,8 @@ test('retired UI themes, web fonts and Font Awesome stay removed', () => {
 });
 
 // styles.css = `@layer legacy { … }` (old rules, shrink-only) + an unlayered tail
-// (the single-column system). New rules go in the tail.
-const LEGACY_LAYER_MAX_BYTES = 92_820;
+// (pages not migrated yet). New rules go in ui.css (components) or a page stylesheet.
+const LEGACY_LAYER_MAX_BYTES = 57_623;
 
 function splitStyles() {
   const css = read(path.join('public', 'css', 'styles.css'));
@@ -109,7 +109,7 @@ test('the legacy CSS layer only shrinks', () => {
   const { legacy } = splitStyles();
   const size = Buffer.byteLength(legacy);
   assert.ok(size <= LEGACY_LAYER_MAX_BYTES,
-    `@layer legacy grew to ${size} bytes (max ${LEGACY_LAYER_MAX_BYTES}). Write new rules at the end of styles.css, outside the layer.`);
+    `@layer legacy grew to ${size} bytes (max ${LEGACY_LAYER_MAX_BYTES}). Write new rules in ui.css or a page stylesheet.`);
 });
 
 test('the unlayered CSS tail draws no lines, shadows or gradients and uses tokens', () => {
@@ -140,7 +140,7 @@ test('design tokens are defined only in tokens.css', () => {
 });
 
 test('component and page stylesheets use tokens, the 4px grid and one shadow', () => {
-  for (const file of ['ui.css', 'share-list.css'].map(f => path.join('public', 'css', f))) {
+  for (const file of ['ui.css', 'home.css', 'share-list.css'].map(f => path.join('public', 'css', f))) {
     const css = stripComments(read(file));
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(|gradient\(/i, `${file}: use colour tokens`);
 

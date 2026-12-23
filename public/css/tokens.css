@@ -22,6 +22,7 @@
   --muted: light-dark(#666666, #949494);
   --on-ink: light-dark(#ffffff, #0b0b0b);
   --danger: light-dark(#b3261e, #ff8a80);
+  --paper: #ffffff;
   --scrim: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.6));
 
   /* 间距：4px 的倍数，编号即倍数 */
@@ -75,6 +76,10 @@
   /* ----- 2. 组件语义 ----- */
   --radius-block: var(--radius-xl);
   --radius-row: var(--radius-lg);
+
+  /* 填充面板：四边等距，里面的方块圆角 = 面板圆角 − 内边距 */
+  --panel-inset: var(--space-4);
+  --panel-inner-radius: calc(var(--radius-block) - var(--panel-inset));
 
   /* 悬浮层：菜单、气泡。全站唯一允许的阴影，只给没有遮罩的悬浮层用。 */
   --float-bg: light-dark(#ffffff, #181818);

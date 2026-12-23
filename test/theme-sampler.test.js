@@ -107,7 +107,7 @@ test('homepage renders the fixed Theme Sampler as a compact five-part identifica
 test('homepage groups editing, theme choice, and publishing controls into one ordered workbench', async () => {
   const homepage = await request('/');
   const workbenchStart = homepage.text.indexOf('id="publishing-workbench"');
-  const editorPosition = homepage.text.indexOf('class="publishing-editor"');
+  const editorPosition = homepage.text.indexOf('class="publishing-editor panel"');
   const samplerPosition = homepage.text.indexOf('id="markdown-theme-selector"');
   const controlsPosition = homepage.text.indexOf('class="publishing-controls"');
   const settingsPosition = homepage.text.indexOf('id="publish-settings"');
@@ -252,18 +252,13 @@ test('admin Markdown edit uses stored theme and Sampler without Creator Theme Pr
 });
 
 test('site CSS keeps the sampler compact and focused at 375 px', () => {
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '../public/css/ui.css'), 'utf8');
   const script = fs.readFileSync(path.join(__dirname, '../public/js/theme-sampler.js'), 'utf8');
 
-  assert.match(css, /\.theme-sampler-settings\s*\{[^}]*display:\s*grid/s);
-  assert.match(css, /\.theme-sampler-settings\.hidden\s*\{[^}]*display:\s*none/s);
-  assert.match(css, /\.theme-select:focus-visible\s*\{[^}]*outline:/s);
-  assert.match(css, /#theme-field \.theme-select:focus-visible\s*\{[^}]*outline:/s);
-  assert.match(css, /\.theme-sampler-frame\s*\{[^}]*width:\s*100%[^}]*border:/s);
-  assert.match(
-    css,
-    /@media \(max-width:\s*480px\)[\s\S]*?\.theme-sampler-settings\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s
-  );
+  assert.match(css, /:is\(input, select, textarea\):focus-visible\s*\{[^}]*outline:/s);
+  assert.match(css, /\.theme-sampler-control\s*\{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\)/s);
+  assert.match(css, /\.select > select\s*\{[^}]*min-width:\s*0/s);
+  assert.match(css, /\.theme-sampler-frame\s*\{[^}]*width:\s*100%[^}]*height:\s*200px[^}]*border:\s*0/s);
   assert.match(
     script,
     /\.markdown-body\.theme-sampler-body\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s
@@ -271,11 +266,12 @@ test('site CSS keeps the sampler compact and focused at 375 px', () => {
   assert.doesNotMatch(script, /theme-sampler-(?:diagram|image|assets|grid)/);
 });
 
-test('homepage CSS keeps the visible Theme Sampler inside the single publishing column', () => {
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/styles.css'), 'utf8');
+test('homepage and share detail show the Theme Sampler in the shared panel', async () => {
+  const [homepage, detail] = await Promise.all([request('/'), request('/admin/pages/sampler-markdown')]);
+  const home = fs.readFileSync(path.join(__dirname, '../public/css/home.css'), 'utf8');
 
-  assert.match(css, /\.publishing-workbench\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/s);
-  assert.match(css, /\.theme-sampler-settings\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)[^}]*background:\s*var\(--fill\)/s);
-  assert.match(css, /\.theme-sampler-frame\s*\{[^}]*height:\s*200px/s);
-  assert.doesNotMatch(css, /\.theme-sampler-frame\s*\{[^}]*height:\s*(?:440|650)px/s);
+  for (const page of [homepage, detail]) {
+    assert.match(page.text, /class="[^"]*\bpanel theme-sampler-settings"/);
+  }
+  assert.match(home, /\.publishing-workbench,\s*\.publishing-controls\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/s);
 });
