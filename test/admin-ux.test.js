@@ -117,9 +117,27 @@ test('api scopes auto-save in place and grant rules fold into details', async ()
   assert.match(apis.text, /class="api-scope-status"[^>]*>改动会自动保存</);
   assert.match(apis.text, /<details class="disclosure">/);
   assert.match(apis.text, /范围决定能做什么，授权决定能碰哪个/);
-  assert.match(script.text, /function queueScopeSave\(row\)/);
+  assert.match(script.text, /function queueScopeSave\(panel\)/);
   assert.match(script.text, /保存中…/);
   assert.doesNotMatch(script.text, /api-key-scopes-btn/);
+});
+
+test('api page separates configuration from the reference and folds grants per key', async () => {
+  const { text } = await authed('/admin/apis');
+  const keys = text.indexOf('id="panel-keys"');
+  const docs = text.indexOf('id="panel-docs"');
+
+  assert.match(text, /id="tab-keys"[^>]+aria-controls="panel-keys"[^>]+aria-selected="true"/);
+  assert.match(text, /id="tab-docs"[^>]+aria-controls="panel-docs"[^>]+aria-selected="false"/);
+  assert.match(text, /id="panel-docs"[^>]+hidden>/);
+  assert.ok(text.indexOf('id="api-grant-panels"') > keys && text.indexOf('id="api-grant-panels"') < docs);
+  assert.ok(text.indexOf('GET /api/v1/shares') > docs);
+  // 只显示一次的新密钥在标签页之外，切换标签不会把它藏起来。
+  assert.ok(text.indexOf('id="new-api-key-panel"') < keys);
+  assert.match(text, /<details class="panel api-grant-panel" data-api-key-id="admin-ux-key">/);
+  // 范围勾选和授权在同一个折叠面板里，密钥表不再重复。
+  assert.doesNotMatch(text.slice(text.indexOf('<table'), text.indexOf('</table>')), /api-scope-checkbox/);
+  assert.match(text.slice(text.indexOf('id="api-grant-panels"'), docs), /data-scope="share:create"[^>]+checked/);
 });
 
 test('detail page copies link and password in one action and folds history guidance', async () => {

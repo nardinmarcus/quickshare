@@ -1,9 +1,24 @@
 /* API 管理：密钥、授权、接口说明 */
 
+/* 标签页固定在顶部导航下面；--api-nav-height 与 admin.css 里导航的高度一致 */
+[data-page="admin-apis"] {
+  --api-nav-height: 76px;
+  scroll-padding-top: calc(var(--api-nav-height) + 72px);
+}
+
+.api-tabs {
+  position: sticky;
+  top: var(--api-nav-height);
+  z-index: var(--z-base);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  background: var(--bg);
+}
+
 .key-secret {
   display: grid;
   gap: var(--space-3);
-  margin-top: var(--space-2);
+  margin-bottom: var(--space-6);
 }
 
 .key-secret p {
@@ -31,14 +46,6 @@
   font: 400 13px/24px var(--font-mono);
 }
 
-.api-key-scopes {
-  width: 100%;
-}
-
-.admin-table td.api-key-scopes {
-  white-space: normal;
-}
-
 .scope-list {
   display: flex;
   flex-wrap: wrap;
@@ -60,6 +67,70 @@
 .grant-list {
   display: grid;
   gap: var(--space-2);
+}
+
+.api-grant-panel {
+  display: block;
+}
+
+.api-grant-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: calc(var(--panel-inset) * -1);
+  padding: var(--panel-inset);
+  border-radius: var(--radius-block);
+  list-style: none;
+  cursor: pointer;
+}
+
+.api-grant-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.api-grant-panel > summary > h3 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.api-grant-panel > summary > i {
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+  rotate: -90deg;
+  transition: rotate var(--motion-fast) var(--ease-enter);
+}
+
+.api-grant-panel[open] > summary > i {
+  rotate: 0deg;
+}
+
+.api-panel-state {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--space-4);
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.api-grant-body h4 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.scope-group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.api-grant-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 
 .api-grant-panel h3 code {
@@ -152,12 +223,22 @@
 }
 
 @media (max-width: 860px) {
+  [data-page="admin-apis"] {
+    --api-nav-height: 116px;
+  }
+
   .doc dl > div {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .key-actions {
     margin: 0 0 0 calc(var(--space-2) * -1);
+  }
+}
+
+@media (hover: none) and (max-width: 860px) {
+  [data-page="admin-apis"] {
+    --api-nav-height: 128px;
   }
 }
 
