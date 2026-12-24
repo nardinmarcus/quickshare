@@ -1,32 +1,51 @@
-<%# 一把密钥的授权面板。apiKey 为空时用作 <template>。 %><%
-  const key = locals.apiKey || { id: '', name: '', key_prefix: '' };
-%><div class="panel api-grant-panel" data-api-key-id="<%= key.id %>">
-  <h3><span data-key-name><%= key.name %></span> <code class="api-key-prefix"><%= key.key_prefix %></code></h3>
-  <ul class="api-grant-list" data-grant-list>
-    <li class="admin-muted"><%= t('正在加载授权…') %></li>
-  </ul>
-  <label class="check">
-    <input type="checkbox" data-auto-grant-toggle <%= key.auto_grant_new_share_edit ? 'checked' : '' %>>
-    <span><%= t('自动编辑未来新建：该密钥新建 Share 时自动获得读取+编辑授权（不含上下架，不追溯既有 Share；需要先具备「读取」与「编辑」范围）') %></span>
-  </label>
-  <form class="input-row api-grant-form" data-grant-form>
-    <span class="select">
-      <select data-grant-share required aria-label="<%= t('选择要授权的 Share') %>">
-        <option value=""><%= t('选择 Share…') %></option>
-        <% grantableShares.forEach((share) => { %>
-          <option value="<%= share.id %>"><%= share.title ? share.title : share.id %> (<%= share.id %>)</option>
+<%# 一把密钥的范围与授权面板。apiKey 为空时用作 <template>。 %><%
+  const key = locals.apiKey || { id: '', name: '', key_prefix: '', scopeList: [] };
+%><details class="panel api-grant-panel" data-api-key-id="<%= key.id %>">
+  <summary>
+    <h3><span data-key-name><%= key.name %></span> <code class="api-key-prefix"><%= key.key_prefix %></code></h3>
+    <span class="api-panel-state"><span data-scope-summary></span><span data-grant-count></span></span>
+    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+  </summary>
+  <div class="api-grant-body">
+    <div class="scope-group" role="group" aria-label="<%= t('授权范围') %>">
+      <h4><%= t('授权范围') %></h4>
+      <div class="scope-list">
+        <% [['share:create', t('创建'), t('创建')], ['share:read', t('读取已授权 Share'), t('读取')], ['share:update', t('编辑已授权 Share'), t('编辑')], ['share:publish', t('上下架已授权 Share'), t('上下架')]].forEach(([scope, label, short]) => { %>
+          <label class="check">
+            <input type="checkbox" class="api-scope-checkbox" data-scope="<%= scope %>" data-short="<%= short %>" <%= key.scopeList.includes(scope) ? 'checked' : '' %>>
+            <span><%= label %></span>
+          </label>
         <% }) %>
-      </select>
-      <i class="fas fa-chevron-down" aria-hidden="true"></i>
-    </span>
-    <span class="select">
-      <select data-grant-permission aria-label="<%= t('选择授权权限') %>">
-        <option value="read"><%= t('只读') %></option>
-        <option value="update"><%= t('编辑（含读取）') %></option>
-        <option value="publish"><%= t('上下架（不含读取）') %></option>
-      </select>
-      <i class="fas fa-chevron-down" aria-hidden="true"></i>
-    </span>
-    <button class="cyber-btn cyber-btn-secondary" type="submit"><%= t('授予') %></button>
-  </form>
-</div>
+      </div>
+      <span class="api-scope-status" role="status" aria-live="polite"><%= t('改动会自动保存') %></span>
+    </div>
+    <h4><%= t('Share 授权') %></h4>
+    <ul class="api-grant-list" data-grant-list>
+      <li class="admin-muted"><%= t('正在加载授权…') %></li>
+    </ul>
+    <label class="check">
+      <input type="checkbox" data-auto-grant-toggle <%= key.auto_grant_new_share_edit ? 'checked' : '' %>>
+      <span><%= t('自动编辑未来新建：该密钥新建 Share 时自动获得读取+编辑授权（不含上下架，不追溯既有 Share；需要先具备「读取」与「编辑」范围）') %></span>
+    </label>
+    <form class="input-row api-grant-form" data-grant-form>
+      <span class="select">
+        <select data-grant-share required aria-label="<%= t('选择要授权的 Share') %>">
+          <option value=""><%= t('选择 Share…') %></option>
+          <% grantableShares.forEach((share) => { %>
+            <option value="<%= share.id %>"><%= share.title ? share.title : share.id %> (<%= share.id %>)</option>
+          <% }) %>
+        </select>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+      </span>
+      <span class="select">
+        <select data-grant-permission aria-label="<%= t('选择授权权限') %>">
+          <option value="read"><%= t('只读') %></option>
+          <option value="update"><%= t('编辑（含读取）') %></option>
+          <option value="publish"><%= t('上下架（不含读取）') %></option>
+        </select>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+      </span>
+      <button class="cyber-btn cyber-btn-secondary" type="submit"><%= t('授予') %></button>
+    </form>
+  </div>
+</details>

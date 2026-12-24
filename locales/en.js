@@ -291,6 +291,8 @@ module.exports = {
   // API 管理
   'API 管理': 'API',
   '管理访问密钥，并查看与服务端实现一致的 Share API 说明': 'Manage access keys and read the Share API reference',
+  '密钥与授权': 'Keys and grants',
+  '接口文档': 'API reference',
   '访问密钥': 'Access keys',
   '建议每个自动化任务使用独立密钥；完整密钥只会显示一次。': 'Use a separate key for each automation. The full key is shown only once.',
   '密钥名称': 'Key name',
@@ -316,6 +318,8 @@ module.exports = {
   '轮换': 'Rotate',
   '轮换 API 密钥': 'Rotate API key',
   '删除 API 密钥': 'Delete API key',
+  '范围与授权': 'Scopes and grants',
+  '读取': 'Read',
   'Share 授权': 'Share grants',
   '给密钥指定它能碰哪些 Share：范围决定能做什么，授权决定能碰哪个，两者都有才放行。': 'Choose which shares a key can touch. Scopes decide what it can do, grants decide which shares; it needs both.',
   '授权规则详情': 'How grants work',

@@ -8,6 +8,53 @@
 
   if (!form || !keyRows) return;
 
+  // 标签页：配置和文档分开看。地址里的 #docs 可以直接打开文档。
+  const tabs = Array.from(document.querySelectorAll('.api-tabs [role="tab"]'));
+
+  function activateTab(tab) {
+    tabs.forEach(item => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+    });
+  }
+
+  function activateFromHash() {
+    activateTab(tabs.find(tab => '#' + tab.id.replace('tab-', '') === location.hash) || tabs[0]);
+  }
+
+  function chooseTab(tab) {
+    activateTab(tab);
+
+    // 标签固定在顶部，翻到一半切换时从新内容的开头看起。
+    const panel = document.getElementById(tab.getAttribute('aria-controls'));
+    const offset = panel.getBoundingClientRect().top - tab.closest('.api-tabs').getBoundingClientRect().bottom;
+    if (offset < 0) window.scrollBy({ top: offset, behavior: 'instant' });
+
+    history.replaceState(history.state, '', '#' + tab.id.replace('tab-', ''));
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => chooseTab(tab));
+    tab.addEventListener('keydown', event => {
+      const target = {
+        ArrowRight: tabs[(index + 1) % tabs.length],
+        ArrowLeft: tabs[(index - 1 + tabs.length) % tabs.length],
+        Home: tabs[0],
+        End: tabs[tabs.length - 1]
+      }[event.key];
+
+      if (!target) return;
+      event.preventDefault();
+      chooseTab(target);
+      target.focus();
+    });
+  });
+
+  window.addEventListener('hashchange', activateFromHash);
+  activateFromHash();
+
   function csrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.content || '';
   }
@@ -33,12 +80,6 @@
   function addKeyRow(apiKey) {
     const row = fromTemplate('api-key-row-template', apiKey);
     row.querySelector('.api-key-version').textContent = String(apiKey.credential_version || '1');
-
-    // A freshly created Key is create-only.
-    const heldScopes = Array.isArray(apiKey.scopes) ? apiKey.scopes : ['share:create'];
-    row.querySelectorAll('.api-scope-checkbox').forEach(checkbox => {
-      checkbox.checked = heldScopes.includes(checkbox.dataset.scope);
-    });
 
     const created = row.querySelector('time');
     created.dateTime = new Date(Number(apiKey.created_at)).toISOString();
@@ -196,17 +237,25 @@
   });
 
   // Scope checkboxes save themselves: toggling one is the decision, so
-  // the row reports 保存中 / 已保存 / 保存失败 in place instead of
+  // the panel reports 保存中 / 已保存 / 保存失败 in place instead of
   // asking for a separate save press that is easy to forget.
   const scopeSaveTimers = new Map();
 
-  async function saveScopes(row) {
-    const id = row?.dataset.apiKeyId;
+  // 折叠时也能看到这把密钥已保存的范围。
+  function showScopeSummary(panel, scopes) {
+    panel.querySelector('[data-scope-summary]').textContent = Array.from(panel.querySelectorAll('.api-scope-checkbox'))
+      .filter(checkbox => scopes.includes(checkbox.dataset.scope))
+      .map(checkbox => checkbox.dataset.short)
+      .join(t('、')) || t('无范围');
+  }
 
-    if (!id || !row) return;
+  async function saveScopes(panel) {
+    const id = panel?.dataset.apiKeyId;
 
-    const status = row.querySelector('.api-scope-status');
-    const scopes = Array.from(row.querySelectorAll('.api-scope-checkbox'))
+    if (!id || !panel) return;
+
+    const status = panel.querySelector('.api-scope-status');
+    const scopes = Array.from(panel.querySelectorAll('.api-scope-checkbox'))
       .filter(checkbox => checkbox.checked)
       .map(checkbox => checkbox.dataset.scope);
 
@@ -228,6 +277,7 @@
         throw new Error(data.error || t('保存授权范围失败'));
       }
 
+      showScopeSummary(panel, scopes);
       if (status) status.textContent = t('已保存');
     } catch (error) {
       if (status) status.textContent = t('保存失败，请改动任意一项重试');
@@ -235,15 +285,15 @@
     }
   }
 
-  function queueScopeSave(row) {
-    const id = row?.dataset.apiKeyId;
+  function queueScopeSave(panel) {
+    const id = panel?.dataset.apiKeyId;
     if (!id) return;
 
     // Coalesce rapid toggles into one save with the final state.
     if (scopeSaveTimers.has(id)) clearTimeout(scopeSaveTimers.get(id));
     scopeSaveTimers.set(id, setTimeout(() => {
       scopeSaveTimers.delete(id);
-      saveScopes(row);
+      saveScopes(panel);
     }, 350));
   }
 
@@ -269,6 +319,7 @@
   async function loadGrants(panel) {
     const keyId = panel.dataset.apiKeyId;
     const list = panel.querySelector('[data-grant-list]');
+    const count = panel.querySelector('[data-grant-count]');
 
     if (!keyId || !list) return;
 
@@ -283,6 +334,7 @@
       }
 
       list.replaceChildren();
+      count.textContent = data.grants.length ? t('{count} 项授权', { count: data.grants.length }) : t('未授权');
 
       if (data.grants.length === 0) {
         const empty = document.createElement('li');
@@ -309,6 +361,7 @@
       }
     } catch (error) {
       list.replaceChildren();
+      count.textContent = t('加载授权失败');
       const failed = document.createElement('li');
       failed.className = 'admin-muted';
       failed.textContent = error.message;
@@ -444,25 +497,27 @@
       if (button) revokeAccess(panel, button);
     });
 
+    const scopeBoxes = Array.from(panel.querySelectorAll('.api-scope-checkbox'));
+    showScopeSummary(panel, scopeBoxes.filter(box => box.checked).map(box => box.dataset.scope));
+    scopeBoxes.forEach(box => box.addEventListener('change', () => queueScopeSave(panel)));
+
     loadGrants(panel);
   }
 
   function addGrantPanel(apiKey) {
     const panel = fromTemplate('api-grant-panel-template', apiKey);
     panel.querySelector('[data-auto-grant-toggle]').checked = apiKey.auto_grant_new_share_edit === true;
+    // A freshly created Key is create-only.
+    const heldScopes = Array.isArray(apiKey.scopes) ? apiKey.scopes : ['share:create'];
+    panel.querySelectorAll('.api-scope-checkbox').forEach(checkbox => {
+      checkbox.checked = heldScopes.includes(checkbox.dataset.scope);
+    });
+    panel.open = true;
     document.getElementById('api-grant-panels').prepend(panel);
     wireGrantPanel(panel);
   }
 
   document.querySelectorAll('.api-grant-panel').forEach(wireGrantPanel);
-
-  keyRows.addEventListener('change', function (event) {
-    const checkbox = event.target.closest('.api-scope-checkbox');
-
-    if (checkbox) {
-      queueScopeSave(checkbox.closest('tr'));
-    }
-  });
 
   keyRows.addEventListener('click', function (event) {
     const rotateButton = event.target.closest('.api-key-rotate-btn');
